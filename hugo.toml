@@ -12,6 +12,13 @@ pagerSize = 10
 [markup.highlight]
 noClasses = false
 
+[markup.goldmark.extensions.passthrough]
+enable = true
+
+[markup.goldmark.extensions.passthrough.delimiters]
+block = [['\[', '\]']]
+inline = [['\(', '\)']]
+
 [outputs]
 home = ['HTML', 'RSS', 'JSON']
 

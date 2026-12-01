@@ -1,0 +1,21 @@
+.post-content math {
+    font-family: "STIX Two Math", "Cambria Math", "Latin Modern Math", math;
+}
+
+.post-content .math-display {
+    overflow-x: auto;
+    margin-block: 0.45em;
+    padding-block: 0.6em;
+}
+
+.post-content .math-display > .katex {
+    display: block;
+}
+
+.post-content math mtable[columnalign="right left"] > mtr > mtd:first-child {
+    text-align: right;
+}
+
+.post-content math mtable[columnalign="right left"] > mtr > mtd:nth-child(2) {
+    text-align: left;
+}

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 316" role="img" aria-labelledby="rotation-conversions-title rotation-conversions-desc" font-family="system-ui, PingFang SC, Microsoft YaHei, sans-serif">
+  <title id="rotation-conversions-title">以旋转矩阵为中间表示</title>
+  <desc id="rotation-conversions-desc">欧拉角、轴角或旋转向量、6D 和单位四元数都可以与旋转矩阵双向转换。</desc>
+  <defs>
+    <marker id="conversion-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10Z" fill="#526579"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="718" height="314" rx="12" fill="#f7f9fb" stroke="#d6e0e8"/>
+  <text x="36" y="46" font-size="25" font-weight="650" fill="#202d3a">以旋转矩阵为中间表示</text>
+  <g fill="none" stroke="#526579" stroke-width="2.3" marker-start="url(#conversion-arrow)" marker-end="url(#conversion-arrow)">
+    <path d="M226 126H273"/>
+    <path d="M447 126H494"/>
+    <path d="M226 226H273"/>
+    <path d="M447 226H494"/>
+  </g>
+  <g fill="#fff" stroke="#c6d1db">
+    <rect x="36" y="88" width="188" height="76" rx="8"/>
+    <rect x="496" y="88" width="188" height="76" rx="8"/>
+    <rect x="36" y="188" width="188" height="76" rx="8"/>
+    <rect x="496" y="188" width="188" height="76" rx="8"/>
+  </g>
+  <rect x="276" y="80" width="168" height="192" rx="8" fill="#fdf1eb" stroke="#bc6d51" stroke-width="1.5"/>
+  <g text-anchor="middle" fill="#202d3a" font-size="21" font-weight="650">
+    <text x="130" y="121">欧拉角</text>
+    <text x="590" y="121">轴角与旋转向量</text>
+    <text x="130" y="221">6D 表示</text>
+    <text x="590" y="221">单位四元数</text>
+    <text x="360" y="165" fill="#a14224">旋转矩阵</text>
+  </g>
+  <g text-anchor="middle" fill="#526579" font-size="18">
+    <text x="130" y="147">三次转动</text>
+    <text x="590" y="147">旋转轴与转角</text>
+    <text x="130" y="247">矩阵的前两列</text>
+    <text x="590" y="247">单位长度的四分量</text>
+    <text x="360" y="195">完整的三根轴</text>
+  </g>
+</svg>
