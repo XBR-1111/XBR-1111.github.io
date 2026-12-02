@@ -25,24 +25,7 @@ description = '用同一个夹爪姿态讲清欧拉角、轴角、四元数、�
 | 万向锁 | 在本文的欧拉角约定下，俯仰到 \(\pm90^\circ\) 时，滚转与偏航的作用落在同一条轴线上，无法由姿态分别求出两个角。[Schuck 等，第 2.3 节](https://arxiv.org/html/2510.11103v3#S2.SS3) |
 | 绝对姿态、旋转增量 | 绝对姿态给出 EEF 相对指定参考系的朝向。旋转增量描述从当前朝向到目标朝向的转动，以当前 EEF 轴表达时，\(\Delta R=R_{\mathrm{now}}^{\mathsf T}R_{\mathrm{target}}\)。[Schuck 等，第 2.2 节](https://arxiv.org/html/2510.11103v3#S2.SS2) |
 | 姿态角误差 | 从预测姿态到目标姿态的最短转角，范围为 \([0,\pi]\) 弧度。用预测矩阵与目标矩阵的相对旋转计算。[分量误差与姿态角误差](#分量误差与姿态角误差) |
-| 双参数反正切 \(\operatorname{atan2}(y,x)\) | 从平面 \(+X\) 方向逆时针量到向量 \((x,y)\) 的有符号角度。参数顺序是 \(y\) 在前、\(x\) 在后。[Python 数学库](https://docs.python.org/3/library/math.html#math.atan2) |
-
-### atan2 的分段公式
-
-本文取 \(\operatorname{atan2}\) 的值域为 \((-\pi,\pi]\)，\(\arctan\) 的主值在 \((-\pi/2,\pi/2)\)。
-
-\[
-\operatorname{atan2}(y,x)=
-\begin{cases}
-\arctan(y/x), & x>0,\\
-\arctan(y/x)+\pi, & x<0,\ y\ge 0,\\
-\arctan(y/x)-\pi, & x<0,\ y<0,\\
-+\pi/2, & x=0,\ y>0,\\
--\pi/2, & x=0,\ y<0.
-\end{cases}
-\]
-
-例如 \(\operatorname{atan2}(1,-1)=3\pi/4=135^\circ\)。只算 \(\arctan(1/(-1))\) 会得到 \(-\pi/4\)，落在另一个象限。原点 \((0,0)\) 没有方向，以上几何定义在原点无定义。 [Python 数学库的 atan2 说明](https://docs.python.org/3/library/math.html#math.atan2)
+| 双参数反正切 \(\operatorname{atan2}(y,x)\) | 从平面 \(+X\) 方向逆时针量到向量 \((x,y)\) 的有符号角度。参数顺序是 \(y\) 在前、\(x\) 在后。[附录中的分段公式](#atan2-的分段公式) |
 
 ## 示例姿态与坐标约定
 
@@ -54,26 +37,6 @@ description = '用同一个夹爪姿态讲清欧拉角、轴角、四元数、�
 
 - **全局或外部参考系 \(G\)。** 核对原点在哪、三根正轴各指向哪里，以及坐标系是否随时间变化。固定世界系、机器人基座系和头戴相机系都可用来报告位姿。相机跟着头转时，静止手腕在相机系里的坐标也会变化。
 - **EEF 局部系 \(E\)。** 核对原点是手腕中心、工具中心点还是其他位置，再确认各正轴在工具或手上的方向。以手腕为例，沿手指的一根轴只能定出一个方向。还需要另一根轴才能确定手掌绕第一根轴转了多少。左右手的局部轴约定也要分别核对。
-
-### Open-HumanWAM 如何对齐 HumanNet 等数据
-
-Open-HumanWAM 第 2.3 节把两个坐标系分开处理。参考系对齐时，对提供世界系手腕位姿和相机外参的数据，用目标帧 \(t\) 的相机位姿把手腕换到同一时刻的相机系。论文把统一相机系的 \(+X\) 定为画面向右，\(+Y\) 定为画面向上，\(+Z\) 定为朝相机后方。只写旋转部分时，设 \(W\) 为世界系，\(C\) 为已按这套轴约定表达的相机系，\(E_{\mathrm{native}}\) 为原始手腕系，则
-
-\[
-R_{C E_{\mathrm{native}}}(t)=
-R_{WC}(t)^{\mathsf T}R_{W E_{\mathrm{native}}}(t).
-\]
-
-左乘 \(R_{WC}^{\mathsf T}\) 把手腕的三根轴从世界系坐标换成相机系坐标。比如数据采用相机 \(+X\) 右、\(+Y\) 下、\(+Z\) 前的约定时，论文用 \(S=\operatorname{diag}(1,-1,-1)\) 左乘，把结果换成统一相机轴。 [Open-HumanWAM，第 2.3 节，式 (2)–(3)](https://arxiv.org/html/2611.06817v2#S2.SS3)
-
-手腕轴对齐时，论文把统一局部系的 \(+X\) 定为从手腕指向中指掌指关节，\(+Y\) 定为拇指方向在垂直于 \(+X\) 的平面上的投影方向，\(+Z\) 取前两根单位轴叉积的方向。相机的 \(+Y\) 是画面向上，手腕的 \(+Y\) 则随手运动。设 \(C_{s,h}\) 把统一手腕系的坐标换算到原始手腕系。这个旋转按数据源 \(s\) 和左右手 \(h\) 各自确定，同一来源的同一只手在各帧共用。
-
-\[
-R_{C E_{\mathrm{aligned}}}(t)=
-R_{C E_{\mathrm{native}}}(t)\,C_{s,h}.
-\]
-
-右乘 \(C_{s,h}\) 改的是手腕三根局部轴的定义。对 HumanNet，作者用投影到图像上的手腕轴和手部关键点判断该怎样交换轴、翻转符号。论文的 `wxyz` 和上述手腕朝向是**对齐后的统一标签约定**。拿到原始 HumanNet Ego 文件或看到论文图与本地可视化不同时，要核对所读字段是否经过这一步处理，再用同步视频验证左右手的轴。 [Open-HumanWAM，第 2.3 节，式 (4)](https://arxiv.org/html/2611.06817v2#S2.SS3) · [HumanNet Ego 数据卡](https://huggingface.co/datasets/DAGroup-PKU/HumanNet)
 
 ## 欧拉角：按约定顺序转三次
 
@@ -238,7 +201,23 @@ q=\left(\cos\frac{\alpha}{2},\
 
 ### 半角的来源
 
-四元数用一次左乘和一次右乘来转动向量，实际转角来自这两次乘法。先看一个乘法规则。两个标量为零的四元数相乘，标量部分是负点积，向量部分是叉积。
+四元数对向量施加旋转时，要做一次左乘和一次右乘。推导半角会用到标量部分为零的四元数。
+
+设 \(\mathbf a=(a_x,a_y,a_z)^{\mathsf T}\)、\(\mathbf b=(b_x,b_y,b_z)^{\mathsf T}\) 是两个三维向量。给每个向量加上一个标量 \(0\)，就得到四元数 \((0,\mathbf a)\) 和 \((0,\mathbf b)\)。例如 \((0,\mathbf a)=a_x\mathbf i+a_y\mathbf j+a_z\mathbf k\)，其中 \(\mathbf i,\mathbf j,\mathbf k\) 是四元数的三个虚基。
+
+按分配律展开时，\(\mathbf i^2=\mathbf j^2=\mathbf k^2=-1\)，所以相同基相乘的三项加起来是标量 \(-a_xb_x-a_yb_y-a_zb_z\)。再看向量的 \(x\) 分量。因为 \(\mathbf j\mathbf k=\mathbf i\) 而 \(\mathbf k\mathbf j=-\mathbf i\)，系数就是 \(a_yb_z-a_zb_y\)。对 \(y\) 和 \(z\) 分量也做同样的计算，按「标量、\(x\)、\(y\)、\(z\)」排成一列。
+
+\[
+(0,\mathbf a)(0,\mathbf b)=
+\begin{bmatrix}
+-a_xb_x-a_yb_y-a_zb_z\\
+a_yb_z-a_zb_y\\
+a_zb_x-a_xb_z\\
+a_xb_y-a_yb_x
+\end{bmatrix}.
+\]
+
+第一项是点积取负，后三项恰好是叉积的三个分量，合起来可写成下面的形式。 [Solà，四元数的乘法](https://arxiv.org/html/1711.02508)
 
 \[
 (0,\mathbf a)(0,\mathbf b)
@@ -595,3 +574,22 @@ R=\begin{bmatrix}\mathbf b_1&\mathbf b_2&\mathbf b_1\times\mathbf b_2\end{bmatri
 从 179° 到 181°，如果这一步是绕同一根 +Z 轴转动，增量就是 +2°。旋转向量的长度就是转角，所以要限制单步转角，只需在 `Exp` 之前把过长的向量等比例缩短。比如最多转 5°，长度超过 \(5\pi/180\) 的向量就缩到这个长度，轴的方向照旧。控制器收绝对姿态时，也可以先算当前到目标的相对旋转，再限制沿这个方向走多远。 [Schuck 等，第 2.5 节](https://arxiv.org/html/2510.11103v3#S2.SS5)
 
 单步转角严格小于 \(180^\circ\) 时，最短旋转向量唯一，且不会跨过 \(180^\circ\) 处的切换边界。Schuck 等在 PPO、SAC 和 TD3 的实验中比较了局部旋转增量与其他表示，并建议把单步转角限制在 \(\pi/2\) 弧度以下。论文也比较了 6D 与矩阵表示，两者的表现随策略算法及绝对或增量动作的选择而变。 [Schuck 等，第 3.4 节](https://arxiv.org/html/2510.11103v3#S3.SS4) · [Schuck 等，附录 A.4](https://arxiv.org/html/2510.11103v3#A1.SS4)
+
+## 附录
+
+### atan2 的分段公式
+
+本文取 \(\operatorname{atan2}\) 的值域为 \((-\pi,\pi]\)，\(\arctan\) 的主值在 \((-\pi/2,\pi/2)\)。
+
+\[
+\operatorname{atan2}(y,x)=
+\begin{cases}
+\arctan(y/x), & x>0,\\
+\arctan(y/x)+\pi, & x<0,\ y\ge 0,\\
+\arctan(y/x)-\pi, & x<0,\ y<0,\\
++\pi/2, & x=0,\ y>0,\\
+-\pi/2, & x=0,\ y<0.
+\end{cases}
+\]
+
+例如 \(\operatorname{atan2}(1,-1)=3\pi/4=135^\circ\)。只算 \(\arctan(1/(-1))\) 会得到 \(-\pi/4\)，落在另一个象限。原点 \((0,0)\) 没有方向，以上几何定义在原点无定义。 [Python 数学库的 atan2 说明](https://docs.python.org/3/library/math.html#math.atan2)
