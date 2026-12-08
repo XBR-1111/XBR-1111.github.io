@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="pnp-corner-correspondence-title pnp-corner-correspondence-desc" width="960" height="550" viewBox="0 0 960 550" font-family="system-ui, 'PingFang SC', 'Hiragino Sans GB', 'Arial Unicode MS', sans-serif" id="pnp-corner-correspondence-root">
+<title id="pnp-corner-correspondence-title">标记上的四个角，怎样对应到照片？</title>
+<desc id="pnp-corner-correspondence-desc">左侧是 10 cm 标记的四个世界点，右侧是本文合成算例在像素平面中的四个投影。</desc>
+<defs><marker id="pnp-corner-correspondence-axis" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#136264"/></marker></defs>
+<rect x="1" y="1" width="958" height="548" rx="12" fill="#f8fafb" stroke="#d4dfe6"/>
+<text x="40" y="53" font-size="32" fill="#192937" font-weight="750" text-anchor="start">标记上的四个角，怎样对应到照片？</text>
+<text x="40" y="88" font-size="21" fill="#4b6074" font-weight="500" text-anchor="start">世界点来自实物尺寸，像素点来自这一帧的检测。右图使用正文的合成像素。</text>
+<rect x="40" y="116" width="382" height="340" rx="8" fill="#ffffff" stroke="#d4dfe6"/>
+<rect x="450" y="116" width="470" height="340" rx="8" fill="#ffffff" stroke="#d4dfe6"/>
+<text x="63" y="152" font-size="24" fill="#192937" font-weight="700" text-anchor="start">标记平面 W</text>
+<text x="474" y="152" font-size="24" fill="#192937" font-weight="700" text-anchor="start">相机画面 · 局部像素区域</text>
+<rect x="143" y="201" width="176" height="176" rx="0" fill="#192937" stroke="none"/>
+<rect x="172.33333333333334" y="230.33333333333334" width="29.433333333333334" height="29.433333333333334" rx="0" fill="#ffffff" stroke="none"/>
+<rect x="231.0" y="230.33333333333334" width="29.433333333333334" height="29.433333333333334" rx="0" fill="#ffffff" stroke="none"/>
+<rect x="201.66666666666666" y="259.6666666666667" width="29.433333333333334" height="29.433333333333334" rx="0" fill="#ffffff" stroke="none"/>
+<rect x="231.0" y="259.6666666666667" width="29.433333333333334" height="29.433333333333334" rx="0" fill="#ffffff" stroke="none"/>
+<rect x="260.3333333333333" y="259.6666666666667" width="29.433333333333334" height="29.433333333333334" rx="0" fill="#ffffff" stroke="none"/>
+<rect x="172.33333333333334" y="289.0" width="29.433333333333334" height="29.433333333333334" rx="0" fill="#ffffff" stroke="none"/>
+<rect x="260.3333333333333" y="289.0" width="29.433333333333334" height="29.433333333333334" rx="0" fill="#ffffff" stroke="none"/>
+<rect x="201.66666666666666" y="318.3333333333333" width="29.433333333333334" height="29.433333333333334" rx="0" fill="#ffffff" stroke="none"/>
+<line x1="231" y1="289" x2="374" y2="289" stroke="#136264" stroke-width="2.4" marker-end="url(#pnp-corner-correspondence-axis)"/>
+<line x1="231" y1="289" x2="231" y2="169" stroke="#136264" stroke-width="2.4" marker-end="url(#pnp-corner-correspondence-axis)"/>
+<circle cx="231" cy="289" r="5" fill="#ffffff" stroke="#136264" stroke-width="2"/>
+<rect x="238" y="297" width="54" height="27" rx="4" fill="#136264" stroke="none"/>
+<text x="265" y="317" font-size="18" fill="#ffffff" font-weight="650" text-anchor="middle">原点</text>
+<text x="380" y="296" font-size="19" fill="#136264" font-weight="680" text-anchor="start">+X</text>
+<text x="242" y="183" font-size="19" fill="#136264" font-weight="680" text-anchor="start">+Y</text>
+<line x1="143" y1="406" x2="319" y2="406" stroke="#4b6074" stroke-width="1.5"/>
+<line x1="143" y1="397" x2="143" y2="414" stroke="#4b6074" stroke-width="2"/>
+<line x1="319" y1="397" x2="319" y2="414" stroke="#4b6074" stroke-width="2"/>
+<text x="231" y="435" font-size="20" fill="#4b6074" font-weight="530" text-anchor="middle">10 cm</text>
+<circle cx="143" cy="201" r="6" fill="#136264" stroke="#ffffff" stroke-width="2"/>
+<text x="130" y="193" font-size="20" fill="#136264" font-weight="700" text-anchor="end">P1</text>
+<circle cx="319" cy="201" r="6" fill="#136264" stroke="#ffffff" stroke-width="2"/>
+<text x="331" y="193" font-size="20" fill="#136264" font-weight="700" text-anchor="start">P2</text>
+<circle cx="319" cy="377" r="6" fill="#136264" stroke="#ffffff" stroke-width="2"/>
+<text x="331" y="396" font-size="20" fill="#136264" font-weight="700" text-anchor="start">P3</text>
+<circle cx="143" cy="377" r="6" fill="#136264" stroke="#ffffff" stroke-width="2"/>
+<text x="130" y="396" font-size="20" fill="#136264" font-weight="700" text-anchor="end">P4</text>
+<line x1="530.0" y1="190.0" x2="769.2" y2="190.0" stroke="#4b6074" stroke-width="1.8" marker-end="url(#pnp-corner-correspondence-axis)"/>
+<line x1="530.0" y1="190.0" x2="530.0" y2="438.56" stroke="#4b6074" stroke-width="1.8" marker-end="url(#pnp-corner-correspondence-axis)"/>
+<text x="781.2" y="196.0" font-size="19" fill="#192937" font-weight="680" text-anchor="start">u</text>
+<text x="522.0" y="454.56" font-size="19" fill="#192937" font-weight="680" text-anchor="start">v</text>
+<polygon points="559.430,218.655 696.204,225.419 696.204,402.023 559.430,417.804" fill="#e4f3ef" stroke="#136264" stroke-width="2.5"/>
+<line x1="561.2" y1="190.0" x2="561.2" y2="183.0" stroke="#d4dfe6" stroke-width="1.2"/>
+<text x="561.2" y="180.0" font-size="16" fill="#4b6074" font-weight="500" text-anchor="middle">680</text>
+<line x1="623.6" y1="190.0" x2="623.6" y2="183.0" stroke="#d4dfe6" stroke-width="1.2"/>
+<text x="623.6" y="180.0" font-size="16" fill="#4b6074" font-weight="500" text-anchor="middle">740</text>
+<line x1="686.0" y1="190.0" x2="686.0" y2="183.0" stroke="#d4dfe6" stroke-width="1.2"/>
+<text x="686.0" y="180.0" font-size="16" fill="#4b6074" font-weight="500" text-anchor="middle">800</text>
+<line x1="748.4" y1="190.0" x2="748.4" y2="183.0" stroke="#d4dfe6" stroke-width="1.2"/>
+<text x="748.4" y="180.0" font-size="16" fill="#4b6074" font-weight="500" text-anchor="middle">860</text>
+<line x1="524.0" y1="216.0" x2="530.0" y2="216.0" stroke="#d4dfe6" stroke-width="1.2"/>
+<text x="520.0" y="221.0" font-size="16" fill="#4b6074" font-weight="500" text-anchor="end">300</text>
+<line x1="524.0" y1="320.0" x2="530.0" y2="320.0" stroke="#d4dfe6" stroke-width="1.2"/>
+<text x="520.0" y="325.0" font-size="16" fill="#4b6074" font-weight="500" text-anchor="end">400</text>
+<line x1="524.0" y1="424.0" x2="530.0" y2="424.0" stroke="#d4dfe6" stroke-width="1.2"/>
+<text x="520.0" y="429.0" font-size="16" fill="#4b6074" font-weight="500" text-anchor="end">500</text>
+<g data-pixel-u="678.297872" data-pixel-v="302.553191">
+<circle cx="559.429787234016" cy="218.655319148976" r="6" fill="#136264" stroke="#ffffff" stroke-width="2"/>
+<text x="567.429787234016" y="245.655319148976" font-size="20" fill="#136264" font-weight="680" text-anchor="start">p1</text>
+</g>
+<g data-pixel-u="809.811321" data-pixel-v="309.056604">
+<circle cx="696.203773584888" cy="225.41886792454397" r="6" fill="#136264" stroke="#ffffff" stroke-width="2"/>
+<text x="705.203773584888" y="218.41886792454397" font-size="20" fill="#136264" font-weight="680" text-anchor="start">p2</text>
+</g>
+<g data-pixel-u="809.811321" data-pixel-v="478.867925">
+<circle cx="696.203773584888" cy="402.022641509432" r="6" fill="#136264" stroke="#ffffff" stroke-width="2"/>
+<text x="704.203773584888" y="425.022641509432" font-size="20" fill="#136264" font-weight="680" text-anchor="start">p3</text>
+</g>
+<g data-pixel-u="678.297872" data-pixel-v="494.042553">
+<circle cx="559.429787234016" cy="417.80425531916" r="6" fill="#136264" stroke="#ffffff" stroke-width="2"/>
+<text x="567.429787234016" y="404.80425531916" font-size="20" fill="#136264" font-weight="680" text-anchor="start">p4</text>
+</g>
+<rect x="40" y="474" width="880" height="56" rx="7" fill="#e4f3ef" stroke="none"/>
+<text x="60" y="510" font-size="22" fill="#136264" font-weight="640" text-anchor="start">P1 ↔ p1，P2 ↔ p2，P3 ↔ p3，P4 ↔ p4。按标记自身方向对应四个角。</text>
+</svg>

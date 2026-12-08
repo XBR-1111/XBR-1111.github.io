@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="pnp-transform-direction-title pnp-transform-direction-desc" width="960" height="570" viewBox="0 0 960 570" font-family="system-ui, 'PingFang SC', 'Hiragino Sans GB', 'Arial Unicode MS', sans-serif" id="pnp-transform-direction-root">
+<title id="pnp-transform-direction-title">tvec 与相机世界位置的方向相反</title>
+<desc id="pnp-transform-direction-desc">左图把标记原点和相机中心投影到世界 XZ 平面；右侧分别以相机轴和世界轴报告同一对端点的位移。</desc>
+<defs><marker id="pnp-transform-direction-w" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#4b6074"/></marker><marker id="pnp-transform-direction-c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#136264"/></marker></defs>
+<rect x="1" y="1" width="958" height="568" rx="12" fill="#f8fafb" stroke="#d4dfe6"/>
+<text x="40" y="53" font-size="32" fill="#192937" font-weight="750" text-anchor="start">tvec 与相机世界位置的方向相反</text>
+<text x="40" y="88" font-size="21" fill="#4b6074" font-weight="500" text-anchor="start">用同一对端点换两套坐标轴。左图省略 Y 分量，右侧列出完整三维值。</text>
+<rect x="40" y="116" width="513" height="360" rx="8" fill="#ffffff" stroke="#d4dfe6"/>
+<text x="62" y="148" font-size="22" fill="#192937" font-weight="680" text-anchor="start">世界 XZ 平面 · 从 −Y 方向看</text>
+<line x1="427" y1="440" x2="518.3" y2="440" stroke="#4b6074" stroke-width="2" marker-end="url(#pnp-transform-direction-w)"/>
+<line x1="427" y1="440" x2="427" y2="198.0" stroke="#4b6074" stroke-width="2" marker-end="url(#pnp-transform-direction-w)"/>
+<text x="479" y="428" font-size="19" fill="#4b6074" font-weight="650" text-anchor="start">+X_W</text>
+<text x="436" y="205" font-size="19" fill="#4b6074" font-weight="650" text-anchor="start">+Z_W</text>
+<line x1="235.60000000000002" y1="239.8" x2="316.12" y2="179.41000000000003" stroke="#136264" stroke-width="2" marker-end="url(#pnp-transform-direction-c)"/>
+<line x1="235.60000000000002" y1="239.8" x2="306.22" y2="333.96000000000004" stroke="#136264" stroke-width="2" marker-end="url(#pnp-transform-direction-c)"/>
+<text x="325" y="176" font-size="19" fill="#136264" font-weight="650" text-anchor="start">+X_C</text>
+<text x="315" y="341" font-size="19" fill="#136264" font-weight="650" text-anchor="start">+Z_C</text>
+<line x1="235.60000000000002" y1="239.8" x2="427" y2="440" stroke="#984a28" stroke-width="2" stroke-dasharray="6 5"/>
+<circle cx="235.60000000000002" cy="239.8" r="7" fill="#136264" stroke="#ffffff" stroke-width="2"/>
+<circle cx="427" cy="440" r="7" fill="#984a28" stroke="#ffffff" stroke-width="2"/>
+<text x="71" y="249" font-size="22" fill="#136264" font-weight="700" text-anchor="start">相机中心 C</text>
+<text x="309" y="461" font-size="21" fill="#984a28" font-weight="700" text-anchor="start">标记原点 W</text>
+<rect x="575" y="120" width="345" height="133" rx="8" fill="#ffffff" stroke="#d4dfe6"/>
+<text x="597" y="154" font-size="23" fill="#192937" font-weight="700" text-anchor="start">tvec 在相机系中量</text>
+<text x="597" y="192" font-size="20" fill="#4b6074" font-weight="550" text-anchor="start">从 C 到 W</text>
+<text x="597" y="224" font-size="22" fill="#192937" font-weight="650" text-anchor="start">(0.060, 0.020, 0.500) m</text>
+<rect x="575" y="270" width="345" height="133" rx="8" fill="#e4f3ef" stroke="#d4dfe6"/>
+<text x="597" y="304" font-size="23" fill="#192937" font-weight="700" text-anchor="start">相机位置在世界系中量</text>
+<text x="597" y="343" font-size="20" fill="#4b6074" font-weight="550" text-anchor="start">从 W 到 C</text>
+<text x="597" y="375" font-size="22" fill="#136264" font-weight="650" text-anchor="start">(−0.348, 0.020, 0.364) m</text>
+<text x="596" y="446" font-size="21" fill="#4b6074" font-weight="600" text-anchor="start">先反转方向，再换到世界轴。</text>
+<rect x="40" y="495" width="880" height="53" rx="7" fill="#e4f3ef" stroke="none"/>
+<text x="60" y="528" font-size="24" fill="#136264" font-weight="690" text-anchor="start">相机的世界位置 = −Rᵀ × tvec</text>
+</svg>
