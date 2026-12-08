@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="466" viewBox="0 0 900 466" role="img" aria-labelledby="led-exposure-edge-title led-exposure-edge-desc" font-family="system-ui, 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" id="led-exposure-edge-root">
+<title id="led-exposure-edge-title">亮度怎样给出 LED 点亮时刻？</title>
+<desc id="led-exposure-edge-desc">示例曝光窗口为 10 ms，LED 在第 7 ms 点亮，亮灯覆盖曝光的 30%。</desc>
+<defs><marker id="led-exposure-edge-led-exposure-edge-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#4b6074"/></marker></defs>
+<rect x="1" y="1" width="898" height="464" rx="12" fill="#f8fafb" stroke="#d4dfe6"/>
+<text x="38" y="54" font-size="32" fill="#192937" font-weight="700" text-anchor="start">亮度怎样给出 LED 点亮时刻？</text>
+<text x="38" y="88" font-size="21" fill="#4b6074" font-weight="450" text-anchor="start">示例取 E = 10 ms，假设响应线性、未饱和，并且边沿落在曝光内。</text>
+<text x="38" y="147" font-size="22" fill="#192937" font-weight="650" text-anchor="start">LED 状态</text>
+<text x="193" y="155" font-size="21" fill="#4b6074" font-weight="450" text-anchor="start">亮</text>
+<text x="193" y="206" font-size="21" fill="#4b6074" font-weight="450" text-anchor="start">暗</text>
+<text x="38" y="304" font-size="22" fill="#192937" font-weight="650" text-anchor="start">有效曝光</text>
+<line x1="230" y1="201" x2="629" y2="201" stroke="#4b6074" stroke-width="3"/>
+<line x1="629" y1="201" x2="629" y2="149" stroke="#136264" stroke-width="3"/>
+<line x1="629" y1="149" x2="800" y2="149" stroke="#136264" stroke-width="3"/>
+<line x1="629" y1="150" x2="629" y2="265" stroke="#136264" stroke-width="1.6" stroke-dasharray="5 5"/>
+<rect x="230" y="267" width="399" height="59" rx="3" fill="#ffffff" stroke="#d4dfe6"/>
+<rect x="629" y="267" width="171" height="59" rx="3" fill="#e4f3ef" stroke="#136264"/>
+<text x="429.5" y="304" font-size="22" fill="#4b6074" font-weight="550" text-anchor="middle">LED 未点亮 · 7 ms</text>
+<text x="714.5" y="304" font-size="20" fill="#136264" font-weight="550" text-anchor="middle">亮灯 · 3 ms</text>
+<text x="230" y="358" font-size="21" fill="#4b6074" font-weight="550" text-anchor="middle">t₀</text>
+<text x="629" y="358" font-size="21" fill="#136264" font-weight="550" text-anchor="middle">t₀ + 7 ms</text>
+<text x="800" y="358" font-size="21" fill="#4b6074" font-weight="550" text-anchor="middle">t₀ + 10 ms</text>
+<line x1="230" y1="327" x2="230" y2="337" stroke="#4b6074" stroke-width="1.4"/>
+<line x1="629" y1="327" x2="629" y2="337" stroke="#4b6074" stroke-width="1.4"/>
+<line x1="800" y1="327" x2="800" y2="337" stroke="#4b6074" stroke-width="1.4"/>
+<rect x="38" y="387" width="824" height="53" rx="5" fill="#e4f3ef" stroke="none"/>
+<text x="58" y="420" font-size="22" fill="#136264" font-weight="650" text-anchor="start">B = 3 / 10 = 0.3    →    t_edge − t₀ = (1 − B) × E = 7 ms</text>
+</svg>

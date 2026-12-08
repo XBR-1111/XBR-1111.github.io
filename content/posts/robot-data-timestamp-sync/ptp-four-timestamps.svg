@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="485" viewBox="0 0 900 485" role="img" aria-labelledby="ptp-four-timestamps-title ptp-four-timestamps-desc" font-family="system-ui, 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" id="ptp-four-timestamps-root">
+<title id="ptp-four-timestamps-title">PTP 四时间戳分别在哪里产生？</title>
+<desc id="ptp-four-timestamps-desc">主时钟和从时钟互发两条测时报文，主时钟再把 t₄ 回传给从时钟。</desc>
+<defs><marker id="ptp-four-timestamps-ptp-four-timestamps-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#4b6074"/></marker></defs>
+<rect x="1" y="1" width="898" height="483" rx="12" fill="#f8fafb" stroke="#d4dfe6"/>
+<text x="38" y="54" font-size="32" fill="#192937" font-weight="700" text-anchor="start">PTP 四时间戳分别在哪里产生？</text>
+<text x="38" y="88" font-size="21" fill="#4b6074" font-weight="450" text-anchor="start">用 Sync 和 Delay_Req 测时，Delay_Resp 回传接收时间。</text>
+<rect x="148" y="117" width="208" height="46" rx="7" fill="#e4f3ef" stroke="#d4dfe6"/>
+<rect x="544" y="117" width="208" height="46" rx="7" fill="#ffffff" stroke="#d4dfe6"/>
+<text x="252" y="147" font-size="22" fill="#192937" font-weight="550" text-anchor="middle">主时钟 Master</text>
+<text x="648" y="147" font-size="22" fill="#192937" font-weight="550" text-anchor="middle">从时钟 Slave</text>
+<line x1="252" y1="163" x2="252" y2="397" stroke="#4b6074" stroke-width="1.7" stroke-dasharray="5 5"/>
+<line x1="648" y1="163" x2="648" y2="397" stroke="#4b6074" stroke-width="1.7" stroke-dasharray="5 5"/>
+<line x1="841" y1="175" x2="841" y2="371" stroke="#4b6074" stroke-width="1.5" marker-end="url(#ptp-four-timestamps-ptp-four-timestamps-arrow)"/>
+<text x="841" y="398" font-size="18" fill="#4b6074" font-weight="550" text-anchor="middle">时间</text>
+<line x1="260" y1="217" x2="640" y2="217" stroke="#4b6074" stroke-width="2.2" marker-end="url(#ptp-four-timestamps-ptp-four-timestamps-arrow)"/>
+<text x="450" y="205" font-size="22" fill="#4b6074" font-weight="550" text-anchor="middle">Sync</text>
+<circle cx="252" cy="217" r="5" fill="#136264" stroke="none" stroke-width="2.6"/>
+<circle cx="648" cy="217" r="5" fill="#136264" stroke="none" stroke-width="2.6"/>
+<text x="228" y="224" font-size="21" fill="#136264" font-weight="680" text-anchor="end">t₁ 发送</text>
+<text x="671" y="224" font-size="21" fill="#136264" font-weight="680" text-anchor="start">t₂ 接收</text>
+<line x1="640" y1="293" x2="260" y2="293" stroke="#4b6074" stroke-width="2.2" marker-end="url(#ptp-four-timestamps-ptp-four-timestamps-arrow)"/>
+<text x="450" y="281" font-size="22" fill="#4b6074" font-weight="550" text-anchor="middle">Delay_Req</text>
+<circle cx="648" cy="293" r="5" fill="#136264" stroke="none" stroke-width="2.6"/>
+<circle cx="252" cy="293" r="5" fill="#136264" stroke="none" stroke-width="2.6"/>
+<text x="228" y="300" font-size="21" fill="#136264" font-weight="680" text-anchor="end">t₄ 接收</text>
+<text x="671" y="300" font-size="21" fill="#136264" font-weight="680" text-anchor="start">t₃ 发送</text>
+<line x1="260" y1="361" x2="640" y2="361" stroke="#4b6074" stroke-width="2.2" stroke-dasharray="7 5" marker-end="url(#ptp-four-timestamps-ptp-four-timestamps-arrow)"/>
+<text x="450" y="349" font-size="22" fill="#4b6074" font-weight="550" text-anchor="middle">Delay_Resp · 携带 t₄</text>
+<circle cx="252" cy="361" r="5" fill="#136264" stroke="none" stroke-width="2.6"/>
+<circle cx="648" cy="361" r="5" fill="#136264" stroke="none" stroke-width="2.6"/>
+<rect x="38" y="414" width="824" height="46" rx="5" fill="#e4f3ef" stroke="none"/>
+<text x="58" y="444" font-size="21" fill="#136264" font-weight="450" text-anchor="start">四个时间戳各用所在设备的时钟。箭头高度只表示消息顺序。</text>
+</svg>

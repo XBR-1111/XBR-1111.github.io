@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="506" viewBox="0 0 900 506" role="img" aria-labelledby="three-camera-frame-match-title three-camera-frame-match-desc" font-family="system-ui, 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" id="three-camera-frame-match-root">
+<title id="three-camera-frame-match-title">同一个训练时刻怎样匹配三路相机？</title>
+<desc id="three-camera-frame-match-desc">三路相机都映射到共同时间轴，离线双向最近邻选中 100、111、87.67 ms 三帧。</desc>
+<defs><marker id="three-camera-frame-match-three-camera-frame-match-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#4b6074"/></marker></defs>
+<rect x="1" y="1" width="898" height="504" rx="12" fill="#f8fafb" stroke="#d4dfe6"/>
+<text x="38" y="54" font-size="32" fill="#192937" font-weight="700" text-anchor="start">同一个训练时刻怎样匹配三路相机？</text>
+<text x="38" y="88" font-size="21" fill="#4b6074" font-weight="450" text-anchor="start">实心点是选中的帧，空心点是邻近的原始帧。</text>
+<line x1="571.0" y1="120" x2="571.0" y2="350" stroke="#136264" stroke-width="1.7" stroke-dasharray="5 4"/>
+<text x="571.0" y="113" font-size="18" fill="#136264" font-weight="550" text-anchor="middle">训练时刻 100 ms</text>
+<text x="39" y="161" font-size="23" fill="#192937" font-weight="650" text-anchor="start">Ego</text>
+<line x1="200.0" y1="154" x2="836.0" y2="154" stroke="#d4dfe6" stroke-width="1.4"/>
+<circle cx="217.70200000000003" cy="154" r="5" fill="#f8fafb" stroke="#4b6074" stroke-width="2.6"/>
+<circle cx="571.0" cy="154" r="8" fill="#136264" stroke="#136264" stroke-width="2.6"/>
+<rect x="518.0" y="165" width="106" height="26" rx="3" fill="#f8fafb" stroke="none"/>
+<text x="571.0" y="185" font-size="20" fill="#136264" font-weight="550" text-anchor="middle">100.00 ms</text>
+<text x="39" y="236" font-size="23" fill="#192937" font-weight="650" text-anchor="start">左 UMI</text>
+<line x1="200.0" y1="229" x2="836.0" y2="229" stroke="#d4dfe6" stroke-width="1.4"/>
+<circle cx="334.302" cy="229" r="5" fill="#f8fafb" stroke="#4b6074" stroke-width="2.6"/>
+<circle cx="687.5999999999999" cy="229" r="8" fill="#136264" stroke="#136264" stroke-width="2.6"/>
+<text x="687.5999999999999" y="260" font-size="20" fill="#136264" font-weight="550" text-anchor="middle">111.00 ms</text>
+<text x="39" y="311" font-size="23" fill="#192937" font-weight="650" text-anchor="start">右 UMI</text>
+<line x1="200.0" y1="304" x2="836.0" y2="304" stroke="#d4dfe6" stroke-width="1.4"/>
+<circle cx="440.302" cy="304" r="8" fill="#136264" stroke="#136264" stroke-width="2.6"/>
+<circle cx="793.6" cy="304" r="5" fill="#f8fafb" stroke="#4b6074" stroke-width="2.6"/>
+<text x="440.302" y="335" font-size="20" fill="#136264" font-weight="550" text-anchor="middle">87.67 ms</text>
+<line x1="200.0" y1="371" x2="836.0" y2="371" stroke="#4b6074" stroke-width="1.7" marker-end="url(#three-camera-frame-match-three-camera-frame-match-arrow)"/>
+<line x1="253.0" y1="371" x2="253.0" y2="381" stroke="#4b6074" stroke-width="1.2"/>
+<text x="253.0" y="404" font-size="18" fill="#4b6074" font-weight="550" text-anchor="middle">70</text>
+<line x1="359.0" y1="371" x2="359.0" y2="381" stroke="#4b6074" stroke-width="1.2"/>
+<text x="359.0" y="404" font-size="18" fill="#4b6074" font-weight="550" text-anchor="middle">80</text>
+<line x1="465.0" y1="371" x2="465.0" y2="381" stroke="#4b6074" stroke-width="1.2"/>
+<text x="465.0" y="404" font-size="18" fill="#4b6074" font-weight="550" text-anchor="middle">90</text>
+<line x1="571.0" y1="371" x2="571.0" y2="381" stroke="#4b6074" stroke-width="1.2"/>
+<text x="571.0" y="404" font-size="18" fill="#4b6074" font-weight="550" text-anchor="middle">100</text>
+<line x1="677.0" y1="371" x2="677.0" y2="381" stroke="#4b6074" stroke-width="1.2"/>
+<text x="677.0" y="404" font-size="18" fill="#4b6074" font-weight="550" text-anchor="middle">110</text>
+<line x1="783.0" y1="371" x2="783.0" y2="381" stroke="#4b6074" stroke-width="1.2"/>
+<text x="783.0" y="404" font-size="18" fill="#4b6074" font-weight="550" text-anchor="middle">120</text>
+<text x="838" y="404" font-size="18" fill="#4b6074" font-weight="450" text-anchor="start">ms</text>
+<rect x="38" y="430" width="824" height="51" rx="5" fill="#e4f3ef" stroke="none"/>
+<text x="58" y="462" font-size="21" fill="#136264" font-weight="450" text-anchor="start">左 UMI 晚 11.00 ms，右 UMI 早 12.33 ms，两帧相差 23.33 ms。</text>
+</svg>

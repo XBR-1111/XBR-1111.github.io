@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="413" viewBox="0 0 900 413" role="img" aria-labelledby="qr-refresh-window-title qr-refresh-window-desc" font-family="system-ui, 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" id="qr-refresh-window-root">
+<title id="qr-refresh-window-title">一次曝光读到哪个二维码？</title>
+<desc id="qr-refresh-window-desc">120 Hz 屏幕每 8.33 ms 换码，一次短曝光完全落在第三个码的显示区间。</desc>
+<defs><marker id="qr-refresh-window-qr-refresh-window-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#4b6074"/></marker></defs>
+<rect x="1" y="1" width="898" height="411" rx="12" fill="#f8fafb" stroke="#d4dfe6"/>
+<text x="38" y="54" font-size="32" fill="#192937" font-weight="700" text-anchor="start">一次曝光读到哪个二维码？</text>
+<text x="38" y="88" font-size="21" fill="#4b6074" font-weight="450" text-anchor="start">理想示例：120 Hz 屏幕每个刷新周期换一次码。</text>
+<text x="38" y="163" font-size="22" fill="#192937" font-weight="650" text-anchor="start">屏幕显示</text>
+<text x="38" y="248" font-size="22" fill="#192937" font-weight="650" text-anchor="start">相机曝光</text>
+<rect x="192.0" y="129" width="116.66666666666669" height="52" rx="0" fill="#ffffff" stroke="#d4dfe6"/>
+<text x="250.33333333333334" y="161" font-size="21" fill="#4b6074" font-weight="550" text-anchor="middle">码 1</text>
+<rect x="308.6666666666667" y="129" width="116.66666666666669" height="52" rx="0" fill="#ffffff" stroke="#d4dfe6"/>
+<text x="367.0" y="161" font-size="21" fill="#4b6074" font-weight="550" text-anchor="middle">码 2</text>
+<rect x="425.33333333333337" y="129" width="116.66666666666663" height="52" rx="0" fill="#e4f3ef" stroke="#136264"/>
+<text x="483.6666666666667" y="161" font-size="21" fill="#136264" font-weight="550" text-anchor="middle">码 3</text>
+<rect x="542.0" y="129" width="116.66666666666674" height="52" rx="0" fill="#ffffff" stroke="#d4dfe6"/>
+<text x="600.3333333333334" y="161" font-size="21" fill="#4b6074" font-weight="550" text-anchor="middle">码 4</text>
+<rect x="658.6666666666667" y="129" width="116.66666666666652" height="52" rx="0" fill="#ffffff" stroke="#d4dfe6"/>
+<text x="717.0" y="161" font-size="21" fill="#4b6074" font-weight="550" text-anchor="middle">码 5</text>
+<line x1="192" y1="242" x2="794" y2="242" stroke="#4b6074" stroke-width="1.6" marker-end="url(#qr-refresh-window-qr-refresh-window-arrow)"/>
+<rect x="472" y="224" width="28" height="35" rx="3" fill="#136264" stroke="#136264"/>
+<line x1="472" y1="181" x2="472" y2="223" stroke="#136264" stroke-width="1.6" stroke-dasharray="4 4"/>
+<line x1="500" y1="181" x2="500" y2="223" stroke="#136264" stroke-width="1.6" stroke-dasharray="4 4"/>
+<text x="513" y="213" font-size="21" fill="#136264" font-weight="650" text-anchor="start">这次曝光读到码 3</text>
+<line x1="192.0" y1="242" x2="192.0" y2="257" stroke="#4b6074" stroke-width="1"/>
+<text x="192.0" y="285" font-size="19" fill="#4b6074" font-weight="550" text-anchor="middle">0</text>
+<line x1="308.6666666666667" y1="242" x2="308.6666666666667" y2="257" stroke="#4b6074" stroke-width="1"/>
+<text x="308.6666666666667" y="285" font-size="19" fill="#4b6074" font-weight="550" text-anchor="middle">8.33</text>
+<line x1="425.33333333333337" y1="242" x2="425.33333333333337" y2="257" stroke="#4b6074" stroke-width="1"/>
+<text x="425.33333333333337" y="285" font-size="19" fill="#4b6074" font-weight="550" text-anchor="middle">16.67</text>
+<line x1="542.0" y1="242" x2="542.0" y2="257" stroke="#4b6074" stroke-width="1"/>
+<text x="542.0" y="285" font-size="19" fill="#4b6074" font-weight="550" text-anchor="middle">25.00</text>
+<line x1="658.6666666666667" y1="242" x2="658.6666666666667" y2="257" stroke="#4b6074" stroke-width="1"/>
+<text x="658.6666666666667" y="285" font-size="19" fill="#4b6074" font-weight="550" text-anchor="middle">33.33</text>
+<text x="802" y="285" font-size="18" fill="#4b6074" font-weight="500" text-anchor="end">时间 / ms</text>
+<rect x="38" y="316" width="824" height="72" rx="5" fill="#e4f3ef" stroke="none"/>
+<text x="58" y="346" font-size="20" fill="#136264" font-weight="650" text-anchor="start">码 3 的显示区间约为 16.67–25.00 ms。</text>
+<text x="58" y="374" font-size="20" fill="#136264" font-weight="450" text-anchor="start">若只知道时刻落在区间内，取中点的量化误差上界约为 ±4.17 ms。</text>
+</svg>
