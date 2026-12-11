@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="530" viewBox="0 0 960 530" role="img" aria-labelledby="episode-reset-modes-title episode-reset-modes-desc" font-family="system-ui, PingFang SC, Hiragino Sans GB, sans-serif" id="episode-reset-modes-root">
+<title id="episode-reset-modes-title">下一条 Episode 从哪里开始？</title>
+<desc id="episode-reset-modes-desc">三行比较固定起点、多种起点和连续作业。固定起点回同一个 Home，多种起点有意选不同构型，连续作业把上一任务的结束状态交给下一条 Episode。</desc>
+<defs><marker id="episode-reset-modes-next" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L9 4L0 8Z" fill="#4b6074"/></marker><marker id="episode-reset-modes-pass" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L9 4L0 8Z" fill="#136264"/></marker></defs>
+<rect x="1" y="1" width="958" height="528" rx="12" fill="#f8fafb" stroke="#d4dfe6"/>
+<text x="37" y="52" fill="#192937" font-size="32" font-weight="740" text-anchor="start">下一条 Episode 从哪里开始？</text>
+<text x="37" y="88" fill="#4b6074" font-size="22" font-weight="550" text-anchor="start">用两次抓放说明。每条 Episode 仍按一次任务单独记录。</text>
+<text x="293" y="131" fill="#4b6074" font-size="19" font-weight="650" text-anchor="middle">已录的抓放</text>
+<text x="542" y="131" fill="#4b6074" font-size="19" font-weight="650" text-anchor="middle">两条记录之间</text>
+<text x="799" y="131" fill="#4b6074" font-size="19" font-weight="650" text-anchor="middle">下一条抓放</text>
+<text x="39" y="179" fill="#192937" font-size="23" font-weight="720" text-anchor="start">固定起点</text>
+<text x="39" y="205" fill="#4b6074" font-size="18" font-weight="550" text-anchor="start">用于验证基线</text>
+<path d="M395 184H421" fill="none" stroke="#4b6074" stroke-width="2.4" marker-end="url(#episode-reset-modes-next)"/>
+<path d="M651 184H681" fill="none" stroke="#4b6074" stroke-width="2.4" marker-end="url(#episode-reset-modes-next)"/>
+<rect x="191" y="150" width="202" height="68" rx="7" fill="#ffffff" stroke="#d4dfe6"/>
+<text x="292.0" y="179" fill="#192937" font-size="21" font-weight="680" text-anchor="middle">Episode A</text>
+<text x="292.0" y="203" fill="#4b6074" font-size="18" font-weight="520" text-anchor="middle">从 Home 开始</text>
+<rect x="425" y="150" width="224" height="68" rx="7" fill="#edf2f4" stroke="#d4dfe6"/>
+<text x="537.0" y="179" fill="#192937" font-size="21" font-weight="680" text-anchor="middle">回同一个 Home</text>
+<text x="537.0" y="203" fill="#4b6074" font-size="18" font-weight="520" text-anchor="middle">程序复位</text>
+<rect x="685" y="150" width="231" height="68" rx="7" fill="#ffffff" stroke="#d4dfe6"/>
+<text x="800.5" y="179" fill="#192937" font-size="21" font-weight="680" text-anchor="middle">Episode B</text>
+<text x="800.5" y="203" fill="#4b6074" font-size="18" font-weight="520" text-anchor="middle">仍从 Home 开始</text>
+<text x="39" y="283" fill="#192937" font-size="23" font-weight="720" text-anchor="start">多种起点</text>
+<text x="39" y="309" fill="#4b6074" font-size="18" font-weight="550" text-anchor="start">用于验证泛化</text>
+<path d="M395 288H421" fill="none" stroke="#4b6074" stroke-width="2.4" marker-end="url(#episode-reset-modes-next)"/>
+<path d="M651 288H681" fill="none" stroke="#4b6074" stroke-width="2.4" marker-end="url(#episode-reset-modes-next)"/>
+<rect x="191" y="254" width="202" height="68" rx="7" fill="#ffffff" stroke="#d4dfe6"/>
+<text x="292.0" y="283" fill="#192937" font-size="21" font-weight="680" text-anchor="middle">Episode A</text>
+<text x="292.0" y="307" fill="#4b6074" font-size="18" font-weight="520" text-anchor="middle">从起点 A 开始</text>
+<rect x="425" y="254" width="224" height="68" rx="7" fill="#edf2f4" stroke="#d4dfe6"/>
+<text x="537.0" y="283" fill="#192937" font-size="21" font-weight="680" text-anchor="middle">选择另一起点</text>
+<text x="537.0" y="307" fill="#4b6074" font-size="18" font-weight="520" text-anchor="middle">例如常见的放料终点</text>
+<rect x="685" y="254" width="231" height="68" rx="7" fill="#ffffff" stroke="#d4dfe6"/>
+<text x="800.5" y="283" fill="#192937" font-size="21" font-weight="680" text-anchor="middle">Episode B</text>
+<text x="800.5" y="307" fill="#4b6074" font-size="18" font-weight="520" text-anchor="middle">从起点 B 开始</text>
+<text x="39" y="387" fill="#136264" font-size="23" font-weight="720" text-anchor="start">连续作业</text>
+<text x="39" y="413" fill="#4b6074" font-size="18" font-weight="550" text-anchor="start">用于验证衔接</text>
+<path d="M395 392H421" fill="none" stroke="#136264" stroke-width="2.4" marker-end="url(#episode-reset-modes-pass)"/>
+<path d="M651 392H681" fill="none" stroke="#136264" stroke-width="2.4" marker-end="url(#episode-reset-modes-pass)"/>
+<rect x="191" y="358" width="202" height="68" rx="7" fill="#ffffff" stroke="#d4dfe6"/>
+<text x="292.0" y="387" fill="#192937" font-size="21" font-weight="680" text-anchor="middle">Episode A</text>
+<text x="292.0" y="411" fill="#4b6074" font-size="18" font-weight="520" text-anchor="middle">从当前状态开始</text>
+<rect x="425" y="358" width="224" height="68" rx="7" fill="#e4f3ef" stroke="#d4dfe6"/>
+<text x="537.0" y="387" fill="#192937" font-size="21" font-weight="680" text-anchor="middle">保留任务终点</text>
+<text x="537.0" y="411" fill="#4b6074" font-size="18" font-weight="520" text-anchor="middle">可单独切分数据</text>
+<rect x="685" y="358" width="231" height="68" rx="7" fill="#ffffff" stroke="#d4dfe6"/>
+<text x="800.5" y="387" fill="#192937" font-size="21" font-weight="680" text-anchor="middle">Episode B</text>
+<text x="800.5" y="411" fill="#4b6074" font-size="18" font-weight="520" text-anchor="middle">从上一条终点开始</text>
+<rect x="38" y="456" width="879" height="47" rx="7" fill="#e4f3ef" stroke="none"/>
+<text x="56" y="487" fill="#136264" font-size="22" font-weight="650" text-anchor="start">连续作业可以保留上一条的物理状态，同时新开一条数据记录。</text>
+</svg>
