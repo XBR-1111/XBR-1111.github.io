@@ -1,0 +1,11 @@
+{{- $id := .Get 0 -}}
+<section class="lab" aria-label="{{ .Get 1 }}">
+  <strong>{{ .Get 1 }}</strong>
+  <noscript>启用 JavaScript 后可调整参数。正文保留了默认算例。</noscript>
+  <script>
+  (() => {
+    {{ (resources.Get "labs/base.js").Content | safeJS }}
+    {{ (resources.Get (printf "labs/%s.js" $id)).Content | safeJS }}
+  })();
+  </script>
+</section>

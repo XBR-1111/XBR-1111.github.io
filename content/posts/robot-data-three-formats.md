@@ -1,57 +1,107 @@
 +++
-title = '机器人数据的三个格式'
+title = '同样是 LeRobot 格式，为什么两个机器人数据集不能直接一起训练？'
 date = 2026-11-01T13:30:00+08:00
 draft = false
 tags = ['embodied-intelligence', 'data-quality', 'lerobot']
+description = '用 LIBERO 和 ALOHA 的实际样本，检查数据存储、分发版本和训练动作定义，再做一次带掩码的批处理。'
 +++
 
-假设你是 K 公司的具身算法负责人。公司 40 人，B 轮，主做工业物流的移动操作；你的组 10 个人，仓库里 5 台本体。去年 demo 上过发布会。组会上你把 Dyna-2 的博客投上屏幕：一百万小时 ego 视频预训练，10 分钟遥操作微调，两只五指机械手拧开瓶盖。散会前和团队讨论了一下：做不了一百万小时，也没有这么多 ego 数据，用开源数据凑一凑，凑出十万小时勉勉强强也能交差。
+从 Hugging Face 下载 LIBERO 示教和 ALOHA 的搬方块示教。两份数据都能用 LeRobot 读取，拿第一条动作拼成一个批次时，问题来了。一条有 7 个数，另一条有 14 个。
 
-组里负责数据的工程师从 HuggingFace 拉了 20 多个 LeRobot 数据集。这不是几百 GB 的事，几十 TB 起步，赶上几百 TB 的话要连着下好几个月。等数据凑齐、开训那天：单个数据集 `load_dataset` 很顺，两个放在一起就崩。state 一个 6 维一个 32 维，action 一个是 7 维末端位姿，一个是 14 维双手关节角，归一化各做各的。翻遍 LeRobot 文档，「多数据集怎么合并」几乎没有涉及。格式统一了，语义没有。
+给短的那条补 7 个零，数组就能叠起来了。可原来第 7 个数在 LIBERO 里控制夹爪，在 ALOHA 里对应左夹爪。它们的开合方向、范围和控制方式都一样吗？再往前看，第 1 个数连控制对象都不同。
 
-这不是 K 公司的问题，是行业地基缺了一块。这篇文章把我在做机器人数据工具时想清楚的一件事写下来：**机器人数据有三个格式，行业只解决了第一个**。
+**同一套文件格式让加载器知道去哪里取数据。让模型学会每一维动作，还得查清控制器拿这个数做什么。**
 
-## 三个格式，三个世界
+## 把两条真实动作放在一起
 
-一台机器人产生的数据要走过四段路。第一段是消息流：传感器和本体以 topic 形式发布带时间戳的消息，rosbag、MCAP 这类容器把流原样录下来，这时的数据还没有「轨迹」的概念，只是按时间堆放的字节。后三段，是同一份数据的三个格式：消息流被转写成轨迹文件，轨迹文件被打包分发，分发下来的数据被 DataLoader 读成张量。它们看起来是同一份数据，实际上是三个不同的工程问题。
+我取了两个公开数据集训练集里 `index = 0` 的记录。以下都是 v3.0，动作数值四舍五入到小数点后五位。
 
-**物理格式：字节在磁盘上怎么摆。** 消息流在这一层被切片成轨迹：一条操作轨迹存成一张 parquet 列存表（`observation.state`、`action`、`timestamp`、`frame_index`），相机流存成一组 MP4（每个 episode 一段或共享分片），元数据存成 `info.json` / `episodes` / `tasks` / `stats.json`。LeRobot 定义的正是这一层：v2.0、v2.1、v3.0 三代格式，我最近逐代核对过它们的目录模板。v3.0 把逐 episode 的 parquet 合并成共享分片、用指针切割，是一次典型的存储层演进。这一层 LeRobot 解决得很好：开源、有参照实现、有官方加载器，格式演进有版本号和迁移路径。
+| 要核对的字段 | LIBERO | ALOHA Sim Transfer Cube Human |
+|---|---|---|
+| `observation.state` | 8 维 | 14 维 |
+| `action` | 7 维 | 14 维 |
+| `action[0]` | 末端平移的第一个控制分量 | `left_waist` |
+| `action[6]` | 夹爪命令 | `left_gripper` |
+| `action[7:14]` | 无 | 右臂六个关节和右夹爪 |
+| 数据帧率 | 10 Hz | 50 Hz |
 
-**分发格式：数据怎么从采集现场走到训练集群。** 机器人数据天然是分布式生产的：多个场地、多批人、多台本体，各自录各自的轨迹，再被打包、传输、上传到通常是 HuggingFace 的仓库，下载方按版本 ref 拉取。这一层的格式是「元数据 + 数据本体」的组合：`info.json` 声明有多少个 episode、每段多少帧，视频和表格文件靠分片指针跟元数据连起来。
+```text
+LIBERO  [ 0.01607,  0,        0,        0,        0,        0,       -1]
+ALOHA   [-0.01381, -0.92959,  1.17963, -0.00307, -0.32981, -0.00153, 0.16368,
+          0.01074, -0.92959,  1.20264, -0.00153, -0.31907,  0.01534, 0.18998]
+```
 
-**训练格式：DataLoader 眼里数据长什么样。** 到这一层，物理格式已经消失了，剩下的是 schema：state 是几维、含不含夹爪力矩、action 是末端位姿还是关节角、坐标系和单位是什么、归一化统计基于哪份数据。**到这一层就需要处理数据的异质性。** 每个数据集自带一套 `features` 声明和一份 `dataset_stats.json`，两两之间没有任何约定。
+LIBERO 的 [info.json](https://huggingface.co/datasets/lerobot/libero/blob/main/meta/info.json) 只给整组动作起了一个名字 `actions`。[环境接口](https://huggingface.co/docs/lerobot/en/libero#policy-inputs-and-outputs) 才说明前六维是末端增量，末维控制夹爪。这里的 0.01607 是控制输入，不能直接读成移动了 16.07 mm。ALOHA 的 [info.json](https://huggingface.co/datasets/lerobot/aloha_sim_transfer_cube_human/blob/main/meta/info.json) 逐项列出了电机名，仍需另查控制代码才能解释单位和量程。
 
-![三个格式分层：物理、分发、训练，每层标注该层特有的坏数据模式（自绘，依据 LeRobot v2.0/v2.1/v3.0 实测整理）](/images/robot-data-three-formats.png?v=5)
+原始样本可在 [LIBERO](https://datasets-server.huggingface.co/first-rows?dataset=lerobot%2Flibero&config=default&split=train) 和 [ALOHA](https://datasets-server.huggingface.co/first-rows?dataset=lerobot%2Faloha_sim_transfer_cube_human&config=default&split=train) 的返回结果中查找 `rows[0].row.action`。下面还加入了 [PushT 的字段](https://huggingface.co/datasets/lerobot/pusht/blob/main/meta/info.json) 和[首行样本](https://datasets-server.huggingface.co/first-rows?dataset=lerobot%2Fpusht&config=default&split=train)。试着把右侧换成 PushT，看看相同的帧率能消除哪些差别。
 
-## LeRobot 没解决的两件事
+{{< lab "formats" "对照两份数据的字段" >}}
 
-把三层分开看，LeRobot 的位置就清楚了：它解决物理格式，顺带覆盖了分发格式的容器部分（HF 仓库、版本 ref、加载器）。但站在「多数据集联合训练」的视角，有两个问题它没有、也很难由它单独解决。
+## 我把数据接入分成三步
 
-**第一，该记录哪些字段，没有共识。** 一个数据集记 6 维 state，另一个记 32 维（关节角+夹爪+力矩）；一个只有头部相机，另一个有头部+腕部+侧方三路；语言指令有的精细到步骤，比如「左手抓住红色方块的左侧，右手同时……」，有的只有任务名，一句「叠衣服」。字段选择的自由度在单数据集内是特性，在联合训练时是债务。你不知道缺的那个力矩维度是不是恰好是接触丰富任务的关键信号。
+**查存储。** 给定一条示教，先找到它在表格和视频中的位置。LeRobot v3 可以把多条示教写进共享的 Parquet 表格分片和 MP4 视频分片。按文件名一一配对，可能把不同示教拼到一起。
 
-**第二，多个 LeRobot 数据集的字段如何统一，没有机制。** 这不是把列拼起来的问题。同一物理量在不同数据集里维度不同、顺序不同、单位不同、坐标系不同；就算都叫 `action`，一个是 7 维末端位姿增量，另一个是 14 维双手关节角。LeRobot 提供了单数据集内的归一化（`stats.json`），没有提供跨数据集的语义协商层。
+| v3 路径 | 用来回答什么问题 |
+|---|---|
+| `meta/info.json` | 有哪些字段、什么形状、帧率是多少、按什么路径找文件？ |
+| `meta/episodes/` | 每条示教有多少帧，在共享文件中的哪一段？ |
+| `meta/stats.json` | 各字段的全局统计量是多少？ |
+| `meta/tasks.parquet` | 任务编号对应哪句话？ |
 
-## 现有的工作怎么绕过这个问题：action interface 工序
+这些路径对应 [LeRobotDataset v3 的目录约定](https://huggingface.co/docs/lerobot/lerobot-dataset-v3)。读取旧版数据时，先看 `codebase_version` 再选加载方式。
 
-这个领域没有统一标准，做大规模机器人预训练的团队只能各自出发，最后却都走到同一道工序上：**在数据进入模型之前，手工定义一个统一动作接口（action interface），把异质数据集逐个映射进去**。
+**查分发版本。** 同一个仓库的主分支会更新。记录仓库名、提交号、下载的分片清单和使用的加载器版本。抽一条示教，核对表格帧数、视频时间范围和任务编号。上面的公开链接指向当前主分支，复现实验时应固定所用版本。
 
-OpenWAM 的方案值得展开，因为它是公开文献里工程化最完整的：一个 80 维的统一动作空间，前 68 维是两个 34 维的「手臂槽位」（slot），尾部 12 维保留。每个数据集配一张索引映射表 π，把本地动作向量归一化后散射进槽位（`u = Scatter_π(Norm(a))`）。槽位语义的好处是双手、单臂、灵巧手可以共享同一个空间，缺位补零、语义对齐。他们用这套接口吞下了 1.33B 帧的候选池、筛出 518M 帧，约 6400 小时，其中 ego 视频占三成、机器人数据占七成，在 128 张 H200 上跑了大约 2.15 万 GPU 小时完成预训练。
+**查训练输入。** 同样取未来 10 步，按连续等间隔采样、从下一步算起，LIBERO 覆盖 1 秒，ALOHA 只覆盖 0.2 秒。模型要预测固定时长，就要决定如何重采样。关节目标可以按轨迹假设插值，夹爪开关要保留切换事件，旋转增量还要按参考系依次合成。
 
-![OpenWAM 的 80 维统一动作空间：两个 34 维手臂槽位加 12 维保留（图源：OpenWAM 论文，arXiv:2609.07398）](/images/openwam-action-space.png)
+## 先让它们进入同一个批次
 
-Dyna-2 选了另一条路来回答同一个问题：不统一动作，统一到人。百万小时人类视频做世界建模（视频流和动作流共享主干、分别去噪），机器人侧的动作接地留到后训练，10 分钟遥操作就够瓶盖级别的任务，因为他们验证了人类数据到机器人数据的迁移 scaling law 存在。
+假设只想共享视觉编码器，两个控制器各用一个输出层。可以保留两套原始动作，给批次附上数据来源，再用布尔数组标记哪些位置有真实标签。把上表对应的两个动作分别记作 `libero` 和 `aloha`。
 
-更早一代的方案是 Open X-Embodiment / RT-X：把各家数据集转成 RLDS，动作统一到 7 维末端执行器表示。思路相同，年代更早，粒度更粗。
+```python
+import numpy as np
 
-把这些方案并排看，规律浮出来：**每个做大规模预训练的组，都在数据管线里手搓了一个 schema 协商层。** OpenWAM 的 80D 动作表示、Dyna-2 的人形本体对齐、RT-X 的 RLDS 转换，名字不同，工序相同。这道工序没有工具、没有标准、没有复用，每家重新发明。它在论文里只占一小节的篇幅，在实际工程里是数据团队几个月的工作量。
+def pack(libero, aloha):
+    samples = [("libero", libero, 7), ("aloha", aloha, 14)]
+    target = np.zeros((2, 14), dtype=np.float32)
+    valid = np.zeros_like(target, dtype=bool)
+    for i, (source, values, size) in enumerate(samples):
+        if np.shape(values) != (size,) or not np.isfinite(values).all():
+            raise ValueError(source)
+        target[i, :size] = values
+        valid[i, :size] = True
+    return [s[0] for s in samples], target, valid
 
-## 数据治理的老问题，换了一身新衣服
+# 从数据集取原始精度的值，避免用表格中舍入后的数字训练。
+def first_action(repo):
+    import json
+    from urllib.request import urlopen
+    url = ("https://datasets-server.huggingface.co/first-rows"
+           f"?dataset=lerobot%2F{repo}&config=default&split=train")
+    with urlopen(url, timeout=30) as response:
+        row = json.load(response)["rows"][0]["row"]
+    assert row["index"] == 0
+    return row["action"]
 
-把视角拉高一点。这个领域对数据瓶颈的认知，正在经历一次转移：前一阶段的共识是「数据不够」：真机采集贵、遥操作慢，量的缺口是主要矛盾；现在量的缺口正在被三种力量填补（人类视频、仿真引擎、遥操作众包），而新暴露出来的是**质的问题**：拼进去的异质数据可能带来负迁移，加了别的机器人的数据模型反而变差；失败轨迹在采集后被整段丢弃，模型因此没有见过纠正性信号；评测集被记忆而非被泛化，把指令换成乱码模型照常输出。
+sources, target, valid = pack(first_action("libero"),
+                              first_action("aloha_sim_transfer_cube_human"))
+print(target.shape, valid.sum(axis=1))  # (2, 14) [ 7 14]
+```
 
-这些问题没有一个是新的。数据库领域花了五十年处理同一类问题，攒下了一门学科叫数据治理，核心结论就一条：**schema 是契约，而契约需要验收执行。** ETL 管线的每一跳都有数据质量门禁，字段级别有 schema 变化的自动检测，进入数仓前有断言层。机器人数据栈正在重走这条路，只是换了一身具身的衣服。数据从「人写的」变成「机器产生的」，从「事务性的」变成「轨迹性的」，但「标签和数据脱节、多源异质、静默损坏」这些坏味道，一模一样。
+第一行的有效标记是 `11111110000000`，第二行是 `11111111111111`。LIBERO 第 2 个数恰好为零，仍然参与训练。补出来的零不参与统计和损失计算。按来源选择输出层，分别归一化，再对每条样本的有效维度取平均，可以避免 14 维样本仅因维度多就获得双倍权重。
 
-万法归宗地说：**机器人领域的数据基础设施问题，是数据工程史的一次重演，而重演意味着可以少走弯路——前人已经把坑标在地图上了。** 第一个可迁移的结论就是：在数据进入训练之前，需要一道验收工序，它要便宜到能挂在每次下载之后，要有明确的通过与不通过的判定，每份数据的处理历史要跟着数据本身走。
+这个例子只处理动作。图像视角、状态向量和语言指令仍要分别核对。如果希望两种机器人共用末端动作输出层，还需要 ALOHA 的机械臂模型、基座和工具坐标系、关节目标与实测状态的时间关系。用正向运动学把关节目标算成末端目标，再与当前末端姿态比较，才能讨论它和 LIBERO 的增量能否对应。双臂动作还得保留左右之分。
 
+### 如果要共用一个动作空间
 
-回到 K 公司。三个月后，映射表画完，20 个数据集终于能拼进同一个 batch，格式统一，阶段性目标达成。但 loss 曲线上的毛刺没有消失：抽查发现三个数据集的视频和时间戳对不上，两个数据集的 action 有整段冻结。格式统一解决的是「能不能一起读」；读进来之后，「值不值得喂给模型」是下一个问题。这十万小时里有多少是干净的、怎么把不干净的滤掉，下个 Q 又有事情干了……
+OpenWAM 的做法是先规定每一段数字的用途。下图里，左臂和右臂各占 34 维，每侧再分成末端位置与旋转 9 维、夹爪 1 维和灵巧手 24 维，另留 12 维。合计 80 维。图中的分配能告诉你左夹爪应该写在哪里。要把 ALOHA 的关节目标写进末端那 9 维，仍要完成上面的运动学计算。
+
+![OpenWAM 的 80 维动作空间。左右臂各 34 维，另预留 12 维。](/images/openwam-action-space.png)
+
+图源为 [OpenWAM 论文中的 Action Space 子图](https://arxiv.org/abs/2609.07398)。本文的批处理示例使用分开的输出层，未复现论文训练流程。
+
+## 开训前，先回放一次抓放
+
+选一段能看清夹爪开合的轨迹，拿同一时刻的原始动作、转换后的标签和还原后的命令逐项比对。检查左手有没有变成右手、闭合有没有变成张开、动作是否跨过示教边界。无法还原的转换，先列出丢失的信息，再决定能否用于当前任务。
+
+如果夹爪总是提前闭合，先查[图像与动作的时间关系](/posts/robot-data-timestamp-sync/)。如果转动方向不对，核对[旋转增量的参考系](/posts/robot-rotation-representations/#动作字段里先写清目标还是增量)。遇到整段静止时，先确认机器人是否在[等待工序完成](/posts/robot-wait-ten-seconds/)。
