@@ -1,0 +1,67 @@
+<section class="lab epi" id="pair">
+<style>
+.epi canvas{display:block;width:100%;border-radius:9px;background:#101f31}
+.epi .views{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
+.epi .views div{min-width:0;font-size:14px;line-height:2}
+.epi button[aria-pressed=true]{background:var(--ink);color:var(--entry)}
+.epi .views canvas:first-of-type{margin:0}.epi .result+small{margin-top:12px}.epi small+canvas{margin-top:12px}
+.epi .result{font-size:15px}
+.epi label{margin-top:10px}
+.epi .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){.epi .views{grid-template-columns:1fr}.epi .row{grid-template-columns:1fr;gap:0}}
+</style>
+<strong>01　左图选点，右图找线</strong>
+<small>点左图任意位置，拖动深度。蓝线标出右图的候选轨迹，橙圈是假设深度对应的位置。照片里的方块保持不动。</small>
+<div><button>校正透视</button><button>倾斜透视</button><button>鱼眼原图</button></div>
+<div class="views">
+<div>左图 · 点击选点<canvas width="960" height="640" style="cursor:crosshair" aria-label="左图，点击选择视线"></canvas></div>
+<div>右图 · 观察对应位置<canvas width="960" height="640" aria-label="右图，蓝色为对极轨迹"></canvas></div>
+</div>
+<label>假设深度 Z <output></output><input type="range" min="12" max="180" value="57" step="0.5"></label>
+<button>回到点 P</button><button>沿线错配 20 px</button><button>看边缘的曲线</button>
+<div class="result" aria-live="polite"></div>
+<small>各模式使用同一条左视线。画面范围不同，圆圈可能移出画面。轨迹包括几何上的延长部分，不检查遮挡。</small>
+<div hidden><img src="left-rect.png" alt=""><img src="right-rect.png" alt=""><img src="right-roll.png" alt=""><img src="left-fish.png" alt=""><img src="right-fish.png" alt=""></div>
+<script>
+(()=>{
+const root=document.currentScript.parentElement,all=q=>[...root.querySelectorAll(q)],pics=all('img'),[L,R]=all('canvas'),btn=all('button'),slider=all('input')[0];
+const cos=Math.cos(Math.PI/12),sin=Math.sin(Math.PI/12);
+let x=1/6,y=5/57,m=0;
+function pixel(a,b,right){
+ if(right&&m)[a,b]=[cos*a-sin*b,sin*a+cos*b];
+ let r=Math.hypot(a,b),f=m===2?(r?355*Math.atan(r)/r:355):600;
+ return [480+f*a,320+f*b]
+}
+function paint(c,img,p,isR){
+ const g=c.getContext('2d');
+ g.drawImage(img,0,0);
+ if(isR){
+  g.beginPath();
+  for(let i=-600;i<=600;i++)g.lineTo(...pixel(Math.tan(i/601*Math.PI/2),y,true));
+  g.lineWidth=10;g.strokeStyle='#0e2649';g.stroke();g.lineWidth=5;g.strokeStyle='#45e6ff';g.stroke()
+ }
+ g.beginPath();g.arc(...p,15,0,2*Math.PI);g.lineWidth=11;g.strokeStyle='#162237';g.stroke();
+ g.lineWidth=6;g.strokeStyle='#ffb333';g.stroke()
+}
+function draw(){
+ if(pics.some(p=>!p.naturalWidth))return;
+ const z=+slider.value,l=pixel(x,y,false),r=pixel(x-5.7/z,y,true);
+ const show=p=>p[0]<0||p[1]<0||p[0]>=960||p[1]>=640?'出画':'('+p.map(a=>(a-.5).toFixed(2)).join(', ')+')';
+ paint(L,pics[m===2?3:0],l,false);paint(R,pics[[1,2,4][m]],r,true);
+ root.querySelector('output').textContent=z+' cm';
+ btn.slice(0,3).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===m)));
+ root.querySelector('.result').textContent='左 '+show(l)+'　右 '+show(r)+'。'+(m===0?'水平视差 '+(3420/z).toFixed(2)+' 像素。':m===1?'右图相对校正图顺时针转了 15°。':'等距鱼眼，焦距参数 355 像素。')+(m===0&&z===85.5&&x===1/6&&y===5/57?' 仍在同一行，深度却多了 28.5 cm。':'')
+}
+L.onclick=e=>{
+ const b=L.getBoundingClientRect(),a=(e.clientX-b.left)*960/b.width-480,h=(e.clientY-b.top)*640/b.height-320,r=Math.hypot(a,h);
+ const f=m===2&&r?Math.tan(r/355)/r:1/(m===2?355:600);x=a*f;y=h*f;draw()
+};
+btn.forEach((b,i)=>b.onclick=()=>{
+ if(i<3)m=i;
+ else{m=i===5?2:0;x=i===5?.2:1/6;y=i===5?-.55:5/57;slider.value=i===4?85.5:57}
+ draw()
+});
+slider.oninput=draw;pics.forEach(p=>{p.loading='eager';p.onload=draw});draw()
+})();
+</script>
+</section>

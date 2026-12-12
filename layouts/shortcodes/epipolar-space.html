@@ -1,0 +1,66 @@
+<section class="lab epi" id="space">
+<strong>02　从侧面看极平面</strong>
+<small>拖动画布旋转观察视角。蓝绿两块矩形是虚拟成像平面，半透明橙色三角形是极平面的一部分。亮黄色线段表示极线。</small>
+<canvas width="1100" height="810" style="touch-action:pan-y;cursor:grab" aria-label="三维双目相机模型，可用下方控件旋转"></canvas>
+<div class="row">
+<label>观察方位 <output></output><input type="range" min="-180" max="180" value="28"></label>
+<label>俯视角 <output></output><input type="range" min="0" max="85" value="24"></label>
+<label>沿左视线移动 <output></output><input type="range" min="3" max="6" step=".1" value="4.8"></label>
+<label>右相机向内转 <output></output><input type="range" min="0" max="30" value="16"></label>
+</div>
+<button>俯视</button><button>恢复视角</button><button aria-pressed="true">极平面</button>
+<div class="result">左像点 p₁ 固定。移动空间点 P，观察右像点 p₂ 在黄色线上滑动。图中长度用示意单位，基线长 2。</div>
+<script>
+(()=>{
+const root=document.currentScript.parentElement,q=s=>[...root.querySelectorAll(s)],c=q('canvas')[0],g=c.getContext('2d'),sl=q('input'),btn=q('button');
+const rad=Math.PI/180,C=Math.cos,S=Math.sin,add=(a,b,k=1)=>a.map((v,i)=>v+k*b[i]),sub=(a,b)=>add(a,b,-1),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
+let plane=true;
+function draw(){
+ const [az,el,d,yaw]=sl.map(v=>+v.value),a=az*rad,b=el*rad;
+ q('output').forEach((o,i)=>o.textContent=sl[i].value+(i===2?' 格':'°'));
+ const L=[-1,0,0],R=[1,0,0],P=add(L,[.28,-.36,1],d);
+ function project([x,y,z]){
+ z-=2;y+=.5;
+ const h=x*C(a)-z*S(a),t=x*S(a)+z*C(a);
+ return [h,y*C(b)-t*S(b)]
+ }
+ function camera(O,t){
+ const n=[S(t),0,C(t)],u=[C(t),0,-S(t)],center=add(O,n,1.1);
+ const at=(x,y)=>add(add(center,u,x),[0,y,0]);
+ const hit=sub(P,O),p=add(O,hit,1.1/dot(hit,n));
+ const H=x=>-.36*(center[2]-S(t)*x);
+ return {O,p,corners:[at(-.86,-.83),at(.86,-.83),at(.86,.83),at(-.86,.83)],line:[at(-.86,H(-.86)),at(.86,H(.86))]}
+ }
+ const cams=[camera(L,0),camera(R,-yaw*rad)];
+ const points=[L,R,add(L,[.28,-.36,1],6),...cams.flatMap(i=>i.corners)].map(project);
+ const dim=i=>{const v=points.map(p=>p[i]);return [Math.min(...v),Math.max(...v)]};
+ const [l,r]=dim(0),[t,h]=dim(1),scale=Math.min(880/(r-l),600/(h-t),240);
+ const uv=p=>{const [x,y]=project(p);return [550+scale*(x-(l+r)/2),402+scale*(y-(t+h)/2)]};
+ function path(ps,col,width=4,fill=null){
+  g.beginPath();ps.forEach(p=>g.lineTo(...uv(p)));g.strokeStyle=col;g.lineWidth=width;
+  if(fill){g.closePath();g.fillStyle=fill;g.fill()}g.stroke()
+ }
+ function mark(p,text,color,x,y){
+ const [i,j]=uv(p);g.beginPath();g.arc(i,j,10,0,7);g.fillStyle=color;g.fill();g.strokeStyle='#102035';g.lineWidth=4;g.stroke();
+ g.font='bold 44px system-ui';g.lineWidth=9;g.strokeText(text,i+x,j+y);g.fillText(text,i+x,j+y)
+ }
+ g.clearRect(0,0,1100,810);
+ if(plane)path([L,P,R],'#ffb061',3,'#ffa95030');
+ cams.forEach(({O,corners},i)=>{
+ const color=i?'#45e2ce':'#67bdff';
+ for(let corner of corners)path([O,corner],color+'77',2);
+ path(corners,color,4,color+'33')
+ });
+ path([L,R],'#eff6ff',6);path([L,P,R],'#ffb568',5);
+ cams.forEach(({p,line},i)=>{path(line,'#ffec72',7);mark(p,i?'p₂':'p₁','#ffec72',-15,-24)});
+ mark(P,'P','#ffb568',14,-18);mark(L,'C₁','#7dc6ff',-54,47);mark(R,'C₂','#59e8d7',4,47)
+}
+sl.forEach(e=>e.oninput=draw);
+btn.forEach((bt,i)=>bt.onclick=()=>{if(i===2){plane=!plane;bt.setAttribute('aria-pressed',String(plane))}else sl.forEach((e,j)=>e.value=(i?[28,24,4.8,16]:[0,85,sl[2].value,sl[3].value])[j]);draw()});
+let start;
+c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);start=[e.clientX,+sl[0].value]};
+c.onpointermove=e=>{if(start){sl[0].value=start[1]+(e.clientX-start[0])*250/c.clientWidth;draw()}};
+c.onlostpointercapture=()=>start=null;draw()
+})();
+</script>
+</section>

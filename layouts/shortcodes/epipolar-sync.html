@@ -1,0 +1,33 @@
+<section class="lab epi" id="sync">
+<strong>04　右相机晚拍了多久？</strong>
+<small>固定左图的曝光时刻。右图中，空心圆是同步时的指尖位置，实心圆是延迟曝光拍到的位置。切换运动方向，观察点到蓝线的距离。</small>
+<svg viewBox="0 0 340 174" role="img" aria-label="右相机局部放大图，指尖沿极线或垂直于极线移动">
+<rect width="340" height="174" rx="10" fill="#102337"/>
+<g stroke="#aac3db" opacity=".2" stroke-dasharray="2 3"><path d="M30 36H310M30 132H310M74 15V160M170 15V160M218 15V160M266 15V160"/></g>
+<path d="M18 84H322" stroke="#55d9ff" stroke-width="2"/>
+<text x="21" y="75" fill="#78dbff" font-size="12">右极线</text>
+<text x="235" y="23" fill="#dceafa" font-size="11">每格 10 像素</text>
+<path data-track stroke="#ffb955" stroke-width="2" stroke-dasharray="4 3"/>
+<circle cx="122" cy="84" r="8" fill="none" stroke="white" stroke-width="2"/>
+<circle data-tip r="5.5" fill="#ffb955"/>
+</svg>
+<button type="button">沿极线向右</button><button type="button">垂直极线向下</button>
+<label>右图曝光延迟 <output></output><input type="range" min="0" max="50" value="20" step="5"></label>
+<div class="result" aria-live="polite"></div>
+<small>合成示例。指尖深度保持 57 厘米，像点匀速移动，每秒 300 像素。忽略曝光期间的模糊和滚动快门。</small>
+<script>
+(()=>{
+ const root=document.currentScript.parentElement, get=q=>root.querySelector(q),btn=[...root.querySelectorAll('button')],delay=get('input');
+ let vertical=0;
+ function draw(){
+ const shift=+delay.value*.3,x=122+(vertical?0:shift*4.8),y=84+(vertical?shift*4.8:0),d=60-(vertical?0:shift);
+ get('[data-tip]').setAttribute('cx',x);get('[data-tip]').setAttribute('cy',y);
+ get('[data-track]').setAttribute('d','M122 84L'+x+' '+y);
+ btn.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===vertical)));
+ get('output').textContent=delay.value+' ms';
+ get('.result').textContent='指尖移动 '+shift+' 像素，极线误差 '+(vertical?shift:0)+' 像素。'+(!shift?'同步拍摄，深度 57 厘米。':vertical?'行号已经错开，应先复核时间，不能当作同步匹配。':'视差缩小到 '+d+' 像素。若当作同步匹配，深度会被估成 '+(3420/d).toFixed(2)+' 厘米。')
+ }
+ btn.forEach((b,i)=>b.onclick=()=>{vertical=i;draw()});delay.oninput=draw;draw()
+})();
+</script>
+</section>

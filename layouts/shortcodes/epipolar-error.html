@@ -1,0 +1,38 @@
+<section class="lab epi" id="error">
+<strong>03　同样错一个像素，深度差多少？</strong>
+<small>固定主点一致、水平校正的双目相机。下图俯视两条视线，圆点是交点，横向间距为便于观察已放大。</small>
+<canvas width="960" height="330" aria-label="俯视图，青色为真实深度，橙色为估计深度"></canvas>
+<div class="row">
+<label>真实深度 <output></output><input type="range" min="30" max="500" value="57"></label>
+<label>基线长度 <output></output><input type="range" min="2" max="16" step=".1" value="5.7"></label>
+<label>水平焦距 <output></output><input type="range" min="300" max="1200" step="10" value="600"></label>
+<label>视差误差 <output></output><input type="range" min="-5" max="5" step=".5" value="-1"></label>
+</div>
+<button>57 cm</button><button>2 m</button><button>5 m</button>
+<div class="result" aria-live="polite"></div>
+<script>
+(()=>{
+const el=document.currentScript.parentElement,qs=q=>[...el.querySelectorAll(q)],inputs=qs('input'),ctx=qs('canvas')[0].getContext('2d');
+function draw(){
+ const [z,b,f,e]=inputs.map(i=>+i.value),d=f*b/z,h=d+e,v=h>0?f*b/h:Infinity;
+ qs('output').forEach((o,i)=>o.textContent=inputs[i].value+[' cm',' cm',' px',' px'][i]);
+ const a='#54e4da',c='#ffaf56',w='#dfedf6';
+ ctx.clearRect(0,0,960,330);
+ function line(x,y,u,t,col){ctx.strokeStyle=col;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,t);ctx.stroke()}
+ function label(s,x,y,col){ctx.fillStyle=col;ctx.font='35px system-ui';ctx.fillText(s,x,y)}
+ function dot(x,y,col){ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,8,0,7);ctx.fill()}
+ const top=165-5*b,bottom=165+5*b,px=760/Math.max(z,isFinite(v)?v:z);
+ line(90,top,920,top,w);line(90,top,90,bottom,w);
+ label('左',32,top+9,w);label('右',32,bottom+9,w);
+ for(const [value,col,off] of [[z,a,-25],[v,c,52]]){
+ let x=90+(isFinite(value)?value:z)*px,y=isFinite(value)?top:bottom-10*b*h/d;
+ line(90,bottom,x,y,col);dot(x,y,col);
+ if(isFinite(value))label(value.toFixed(2)+' cm',Math.max(120,Math.min(698,x-85)),top+off,col)
+ }
+ dot(90,top,w);dot(90,bottom,w);
+ el.querySelector('.result').textContent='视差从 '+d.toFixed(2)+' 变为 '+h.toFixed(2)+' 像素。'+(isFinite(v)?'估计深度 '+v.toFixed(2)+' cm，'+(e===0?'没有误差。':(v>z?'偏远 ':'偏近 ')+Math.abs(v-z).toFixed(2)+' cm。'):'两条视线在前方没有有限交点，不能给出有效深度。')
+}
+inputs.forEach(i=>i.oninput=draw);qs('button').forEach((b,i)=>b.onclick=()=>{inputs.forEach((a,j)=>a.value=[[57,200,500][i],5.7,600,-1][j]);draw()});draw()
+})();
+</script>
+</section>
