@@ -1,6 +1,7 @@
 {{- $id := .Get 0 -}}
-<section class="lab" aria-label="{{ .Get 1 }}">
+<section id="experiment" tabindex="-1" class="lab" aria-label="{{ .Get 1 }}">
   <strong>{{ .Get 1 }}</strong>
+  <p class="prompt">{{ .Get 2 }}</p>
   <noscript>启用 JavaScript 后可调整参数。正文保留了默认算例。</noscript>
   <script>
   (() => {

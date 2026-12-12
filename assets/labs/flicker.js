@@ -13,4 +13,5 @@ function draw(f,r,i,phase){
   plot.innerHTML='<small>光源亮度 · 阴影表示前三次曝光</small>'+svg(360,125,graph)+'<small>连续 12 帧的平均亮度 · 从左到右</small>'+svg(360,64,samples.map((v,j)=>`<rect x="${j*30+1}" y="4" width="28" height="36" fill="rgb(${Array(3).fill(Math.round(v*255))})" stroke="gray"/>`+labelAt(15+j*30,58,Math.round(v*100))).join(''));
   result.textContent='曝光后保留原波动幅度的 '+fmt(Math.abs(g)*100,1)+'%。这 12 帧亮度在 '+fmt(100*Math.min(...samples),1)+'% 到 '+fmt(100*Math.max(...samples),1)+'% 之间。'+(E>1/r?'曝光时间超过帧间隔，图中窗口发生重叠。请核对设备能否支持。':'');
 }
+button('整周期曝光',()=>applyValues([100, 30, 1, 0]));
 start();

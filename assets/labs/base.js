@@ -18,6 +18,7 @@ function field(name, value, min, max, unit='', step=1) {
   const el=node(list?'select':'input','',label);
   if(list) min.forEach((text,i)=>el.add(new Option(text,i)));
   else Object.assign(el,{type:'range',min,max,step});
+  el.setAttribute('aria-label',name+unit);
   el.value=value;
   fields.push({el,value,out,unit,list,max});
   return el;
@@ -31,12 +32,13 @@ function button(text,fn){
   b.type='button'; b.textContent=text;
   b.onclick=()=>{fn();render()};
 }
+function applyValues(values){
+  // Dependent bounds are recalculated in draw() after restoring a preset.
+  fields.forEach(({el,max,list})=>{if(!list)el.max=max});
+  fields.forEach(({el},i)=>el.value=values[i]);
+}
 function start(){
-  button('恢复示例',()=>{
-    // Reset dependent slider bounds before restoring their original values.
-    fields.forEach(({el,max,list})=>{if(!list)el.max=max});
-    fields.forEach(({el,value})=>el.value=value);
-  });
+  button('恢复示例',()=>applyValues(fields.map(f=>f.value)));
   controls.oninput=render;
   render();
 }

@@ -16,3 +16,24 @@
 .lab .line{height:18px;background:var(--code-bg);margin:4px 0 10px;position:relative}
 .lab .line i{position:absolute;top:0;height:100%}
 @media(max-width:570px){.lab .pair{grid-template-columns:1fr}.lab .num{font-size:13px}}
+.post-content .lab .prompt{font-size:15px;margin:0 0 16px;line-height:1.65}
+.post-content .lab,.post-content :is(h2,h3){scroll-margin-top:18px}
+.post-content p:has(>a[href="#experiment"]){font-size:.91em;line-height:2;padding:8px 0;margin:10px 0 22px}
+.post-content a[href="#experiment"]{color:#106b64;font-weight:650}
+[data-theme="dark"] .post-content a[href="#experiment"]{color:#77dccc}
+.post-content :is(h2,h3){line-height:1.42}
+.post-content p,.post-content li{line-height:1.83}
+.post-content table{font-size:.92em;line-height:1.7}
+.post-content table th{background:var(--code-bg)}
+.post-content table td{vertical-align:top}
+@media(max-width:600px){
+.post-content p,.post-content li{font-size:17px}
+.post-content table td,.post-content table th{padding:7px;font-size:14px;overflow-wrap:anywhere}
+.post-content h2{font-size:24px}
+.post-content h3{font-size:20px}
+.post-content .lab button{min-height:44px}
+}
+.post-content .reader-check{border-block:1px solid var(--tertiary);margin:1.4em 0;font-size:.94em;line-height:1.8}
+.reader-check summary{font-weight:600;cursor:pointer;padding:.85em 0}
+.reader-check div{padding:0 0 1em}
+.reader-check summary:focus-visible{outline:2px solid currentColor}

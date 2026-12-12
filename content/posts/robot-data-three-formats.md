@@ -6,11 +6,13 @@ tags = ['embodied-intelligence', 'data-quality', 'lerobot']
 description = '用 LIBERO 和 ALOHA 的实际样本，检查数据存储、分发版本和训练动作定义，再做一次带掩码的批处理。'
 +++
 
-从 Hugging Face 下载 LIBERO 示教和 ALOHA 的搬方块示教。两份数据都能用 LeRobot 读取，拿第一条动作拼成一个批次时，问题来了。一条有 7 个数，另一条有 14 个。
+把 LIBERO 的 7 维动作补成 14 维，就能和 ALOHA 一起训练吗？
 
-给短的那条补 7 个零，数组就能叠起来了。可原来第 7 个数在 LIBERO 里控制夹爪，在 ALOHA 里对应左夹爪。它们的开合方向、范围和控制方式都一样吗？再往前看，第 1 个数连控制对象都不同。
+**可以拼成一个数组，但直接逐列计算误差会把不同的命令混在一起。** 看看它们的第一个数。LIBERO 的 `0.01607` 控制机械臂末端平移，ALOHA 的 `−0.01381` 对应左臂腰部关节。两个数字都很小，控制的部位却不同。
 
-**同一套文件格式让加载器知道去哪里取数据。让模型学会每一维动作，还得查清控制器拿这个数做什么。**
+[切换数据集，逐项对照](#experiment) · [用 Python 拼出第一个批次](#先让它们进入同一个批次)
+
+我会先决定模型要共享哪一部分。如果只共享视觉特征，可以让两套控制器各自保留输出层。如果想共用动作输出，还得把两份记录换算到同一个控制接口。
 
 ## 把两条真实动作放在一起
 
@@ -35,7 +37,7 @@ LIBERO 的 [info.json](https://huggingface.co/datasets/lerobot/libero/blob/main/
 
 原始样本可在 [LIBERO](https://datasets-server.huggingface.co/first-rows?dataset=lerobot%2Flibero&config=default&split=train) 和 [ALOHA](https://datasets-server.huggingface.co/first-rows?dataset=lerobot%2Faloha_sim_transfer_cube_human&config=default&split=train) 的返回结果中查找 `rows[0].row.action`。下面还加入了 [PushT 的字段](https://huggingface.co/datasets/lerobot/pusht/blob/main/meta/info.json) 和[首行样本](https://datasets-server.huggingface.co/first-rows?dataset=lerobot%2Fpusht&config=default&split=train)。试着把右侧换成 PushT，看看相同的帧率能消除哪些差别。
 
-{{< lab "formats" "对照两份数据的字段" >}}
+{{< lab "formats" "对照两份数据的字段" "把 B 换成 PushT。两边都是 10 Hz，动作能逐列比较吗？" >}}
 
 ## 我把数据接入分成三步
 
@@ -88,9 +90,19 @@ sources, target, valid = pack(first_action("libero"),
 print(target.shape, valid.sum(axis=1))  # (2, 14) [ 7 14]
 ```
 
-第一行的有效标记是 `11111110000000`，第二行是 `11111111111111`。LIBERO 第 2 个数恰好为零，仍然参与训练。补出来的零不参与统计和损失计算。按来源选择输出层，分别归一化，再对每条样本的有效维度取平均，可以避免 14 维样本仅因维度多就获得双倍权重。
+读输出时，`(2, 14)` 表示两条样本各占 14 个位置。`[7, 14]` 表示第一条只有 7 个真实标签，第二条有 14 个。
+
+第一行的有效标记是 `11111110000000`，第二行是 `11111111111111`。LIBERO 第 2 个数恰好为零，仍然参与训练。补出来的零不参与统计和损失计算。
+
+例如模型把第一行前 7 维全预测对了，后 7 维却全输出 1。把补出来的零当成标签，14 维上的均方误差是 `7 / 14 = 0.5`。只计算有效位置，误差为 **0**。这就是掩码的作用。
+
+训练时按来源选择输出层，分别归一化。先对每条样本的有效维度取平均，再对样本取平均，避免 14 维样本仅因维度多就获得双倍权重。
 
 这个例子只处理动作。图像视角、状态向量和语言指令仍要分别核对。如果希望两种机器人共用末端动作输出层，还需要 ALOHA 的机械臂模型、基座和工具坐标系、关节目标与实测状态的时间关系。用正向运动学把关节目标算成末端目标，再与当前末端姿态比较，才能讨论它和 LIBERO 的增量能否对应。双臂动作还得保留左右之分。
+
+{{< check "两份数据的动作都是 7 维，能省掉哪一步？" >}}
+可以省掉把动作补到相同长度这一步。还要逐维核对含义。例如一份的前三维表示目标位置，另一份表示位移增量。即使都用米表示，也要先知道当前的位置和坐标系，才能相互换算。
+{{< /check >}}
 
 ### 如果要共用一个动作空间
 

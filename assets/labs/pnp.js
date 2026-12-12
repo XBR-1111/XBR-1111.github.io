@@ -17,4 +17,5 @@ function draw(d,deg,L,eps){
   plot.innerHTML='<div class="pair"><div>世界系侧视 · XZ'+svg(220,205,left)+'</div><div>理想图像 · 1280 × 720'+svg(220,205,right)+'</div></div><small>相机中心（cm）为 ['+fmt(-d*s)+', 0, '+fmt(d*c)+']，标记投影宽 '+fmt(width,1)+' px。</small>';
   result.textContent='单独看同距离正视的情形，边长由 '+fmt(front,1)+' px 变成 '+fmt(front+2*eps,1)+' px，反推距离为 '+fmt(est)+' cm，低估 '+fmt((d-est)*10,1)+' mm。';
 }
+button('移到 100 cm',()=>applyValues([100, 25, 10, 0.5]));
 start();

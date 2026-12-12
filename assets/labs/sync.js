@@ -16,4 +16,5 @@ function draw(t,d,limit){
   }).join('');
   result.textContent='离线三帧相差 '+fmt(Math.max(...near)-Math.min(...near))+' ms。实时有 '+pass.length+' 路合格'+(pass.length?'（'+pass.join('、')+'）':'')+'。';
 }
+button('零延迟对照',()=>applyValues([100, 0, 20]));
 start();
