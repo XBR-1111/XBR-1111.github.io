@@ -1,0 +1,45 @@
+<section class="lab" id="distortion">
+<style>#distortion button[aria-pressed=true]{background:var(--ink);color:var(--entry)}#distortion button{margin:3px 4px 3px 0}#distortion svg{max-width:475px;margin:auto}</style>
+<strong>径向畸变与切向畸变</strong>
+<small>灰色虚线是理想网格，绿色实线是成像结果。看主点右侧的橙色圆点，它会离开水平线吗？</small>
+<svg viewBox="0 0 320 240" role="img" aria-label="普通针孔模型的网格变形，空心圆标出原位置，实心圆标出畸变后的位置">
+<path fill="none" stroke="currentColor" opacity=".45" stroke-dasharray="3 3"/>
+<path fill="none" stroke="var(--ink)" stroke-width="1.6"/>
+<path d="M160 110H303" stroke="currentColor" stroke-dasharray="3 3"/>
+<circle cx="160" cy="110" r="4" fill="currentColor"/>
+<text x="151" y="102" text-anchor="end" font-size="12" stroke="var(--entry)" stroke-width="4" paint-order="stroke" fill="currentColor">主点</text>
+<circle cx="260" cy="110" r="5" stroke="var(--warm)" stroke-width="2" fill="none"/>
+<circle data-dot r="4.5" fill="var(--warm)"/>
+</svg>
+<button type="button">无畸变</button><button type="button">桶形</button><button type="button">枕形</button><button type="button">切向</button>
+<div class="result" aria-live="polite"></div>
+<small>合成示意，特意放大形变。横纵焦距均为 125 像素，未列出的系数为零。</small>
+<script>
+(()=>{
+const el=document.currentScript.parentElement,buttons=[...el.querySelectorAll('button')],paths=el.querySelectorAll('path');
+function map(x,y,k,p){
+ const r=x*x+y*y;
+ return [160+125*(x*(1+k*r)+2*p*x*y),110+125*(y*(1+k*r)+p*(r+2*y*y))];
+}
+function grid(k,p){
+ let d='';
+ for(let axis=0;axis<2;axis++){
+ const n=axis?3:4,m=axis?4:3;
+ for(let i=-n;i<=n;i++)for(let j=-40;j<=40;j++){
+ const t=m*j/200;
+ d+=(j===-40?'M':'L')+map(axis?t:i/5,axis?i/5:t,k,p).map(x=>x.toFixed(2)).join(' ');
+ }}
+ return d;
+}
+paths[0].setAttribute('d',grid(0,0));
+function draw(i){
+ const [k,p,label]=[[0,0,'理想投影'],[-.16,0,'径向 · 桶形（k₁ = −0.16）'],[.16,0,'径向 · 枕形（k₁ = 0.16）'],[0,.1,'切向（p₁ = 0.10）']][i];
+ const [u,v]=map(.8,0,k,p),dot=el.querySelector('[data-dot]');
+ dot.setAttribute('cx',u);dot.setAttribute('cy',v);paths[1].setAttribute('d',grid(k,p));
+ buttons.forEach((btn,j)=>btn.setAttribute('aria-pressed',String(i===j)));
+ el.querySelector('.result').textContent=label+'。圆点在主点右侧 '+ +(u-160).toFixed(2)+' 像素，'+(v===110?'仍与主点同高。':'向下偏了 '+(v-110)+' 像素。');
+}
+buttons.forEach((btn,i)=>btn.onclick=()=>draw(i));draw(1)
+})();
+</script>
+</section>

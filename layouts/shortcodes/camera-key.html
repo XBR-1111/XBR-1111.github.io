@@ -1,0 +1,11 @@
+<section class="camera-key" id="intrinsic-matrix" aria-label="针孔相机的核心投影公式">
+<style>
+.post-content .camera-key{background:var(--code-bg);border:1px solid var(--tertiary);border-left:4px solid #16897f;border-radius:10px;padding:14px clamp(6px,1.7vw,18px);margin:1.4em 0}
+.camera-key .math-display{font-size:1.15em;color:var(--primary)}
+.camera-key>strong{font-size:1em}.camera-key small{display:block;line-height:1.65}
+@media(max-width:520px){.camera-key .math-display{font-size:clamp(14px,4.4vw,18px)}}
+</style>
+<strong>核心公式 · 从相机坐标到像素坐标</strong>
+{{ .Inner | .Page.RenderString (dict "display" "block") }}
+<small>从右往左读。先除以深度 Z 得到方向，再用 K 换成像素。适用于前方点、无畸变透视图和正交像素轴。</small>
+</section>

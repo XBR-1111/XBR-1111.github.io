@@ -1,0 +1,56 @@
+<section id="glass" class="lab glass">
+<strong>移动虚拟成像平面</strong>
+<p class="prompt">固定光心和灯。向右拖动焦距滑块，看看橙色交点怎样沿着同一条视线移动。</p>
+<svg viewBox="0 0 360 252" role="img" aria-label="斜看透明玻璃。蓝色光轴垂直穿过玻璃，光心到主点为焦距，主点到灯的投影点为像素偏移。">
+<g stroke-width="1.6" fill="none">
+<path d="M35 122H330l-7-4m7 4-7 4" stroke="var(--sky)" stroke-dasharray="5 3"/>
+<path d="M35 122L327.5 80.4" stroke="var(--warm)" stroke-dasharray="4 3"/>
+<g data-plane transform="translate(143 122)">
+<path d="M-45 -25L45 -89V25L-45 89Z" fill="var(--ink)" fill-opacity=".13" stroke="var(--ink)"/>
+<path d="M-45 32L45 -32M0-57V57" stroke="var(--ink)" opacity=".5"/>
+<path d="M45 -89l15 -13h13" stroke="var(--ink)"/>
+<text x="77" y="-98" stroke="none" font-size="12" fill="var(--ink)">玻璃</text>
+<path d="M0 0L27 -19.2" stroke="var(--warm)" stroke-width="4" data-radius/>
+<path d="M0 0V100" stroke="currentColor" opacity=".5" stroke-dasharray="3 3"/>
+<circle r="4" fill="var(--sky)"/>
+<circle data-image cx="27" cy="-19.2" r="4.5" fill="var(--warm)" stroke="var(--entry)"/>
+<text data-caption x="29" y="-32" font-size="12" fill="var(--warm)">投影点</text>
+<text x="6" y="18" font-size="12" fill="currentColor">主点</text>
+</g>
+<path data-sight d="M35 122L170 102.8" stroke="var(--warm)" stroke-width="2"/>
+<path data-axis d="M35 122H143" stroke="var(--sky)" stroke-width="2"/>
+<path d="M35 128V222" stroke="currentColor" opacity=".5" stroke-dasharray="3 3"/>
+<path data-dim d="M35 221H143M35 216v10M143 216v10" stroke="var(--sky)"/>
+</g>
+<circle cx="35" cy="122" r="4" fill="currentColor"/>
+<circle cx="327.5" cy="80.4" r="7" fill="#ffbf47" stroke="var(--warm)"/>
+<g fill="currentColor" font-size="12">
+<text x="8" y="109">光心 O</text><text x="289" y="139" fill="var(--sky)">光轴</text>
+<text x="318" y="64">灯</text>
+<text x="19" y="22">斜视图</text>
+<text data-f x="89" y="241" text-anchor="middle" fill="var(--sky)">焦距 f</text>
+</g>
+</svg>
+<label>虚拟焦距 f <output>600 像素</output><input aria-label="虚拟焦距，单位像素" type="range" min="400" max="800" step="10" value="600"></label>
+<div class="result" aria-live="polite">焦距 600 像素，投影点在主点右侧 300 像素。</div>
+<small>从侧面斜看，玻璃上的水平线在图中是斜的。蓝线与玻璃在空间里垂直。</small>
+<script>
+(()=>{
+const el=document.currentScript.parentElement,q=s=>el.querySelector(s),slider=q('input');
+function move(){
+ const f=+slider.value,x=35+.18*f,dx=.045*f,dy=-.032*f;
+ q('[data-plane]').setAttribute('transform','translate('+x+' 122)');
+ q('[data-image]').setAttribute('cx',dx);q('[data-image]').setAttribute('cy',dy);
+ q('[data-caption]').setAttribute('x',dx-22);q('[data-caption]').setAttribute('y',dy-15);
+ q('[data-radius]').setAttribute('d','M0 0L'+dx+' '+dy);
+ q('[data-sight]').setAttribute('d','M35 122L'+(x+dx)+' '+(122+dy));
+ q('[data-axis]').setAttribute('d','M35 122H'+x);
+ q('[data-dim]').setAttribute('d','M35 221H'+x+'M35 216v10M'+x+' 216v10');
+ q('[data-f]').setAttribute('x',(x+35)/2);
+ q('output').textContent=f+' 像素';
+ q('.result').textContent='焦距 '+f+' 像素，投影点在主点右侧 '+f/2+' 像素。';
+}
+slider.oninput=move;move()
+})();
+</script>
+</section>

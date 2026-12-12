@@ -1,0 +1,52 @@
+<section class="lab coords" id="coordinates">
+<strong>固定一个像素，沿视线移动空间点</strong>
+<p class="prompt">上图是从相机侧后方斜看的空间示意，下图是相机拍到的图。调节深度，看哪一个点会动。</p>
+<svg viewBox="0 0 360 197" role="img" aria-label="相机光心 O 为原点，X 向相机右方，Y 向下，Z 向前。空间点沿同一射线移动。">
+<g fill="none" stroke-width="1.6">
+<path d="M68 101L172 145l-8 1m8-1-5-6" stroke="var(--warm)"/>
+<path d="M68 101V175l-4-7m4 7 4-7" stroke="var(--ink)"/>
+<path d="M68 101L268 21l-8-1m8 1-5 6" stroke="var(--sky)"/>
+<path d="M68 101L307.4 51.36" stroke="currentColor" stroke-dasharray="4 3"/>
+<path data-components stroke="var(--secondary)" stroke-dasharray="2 3"/>
+<circle cx="68" cy="101" r="4" fill="currentColor"/>
+<circle data-point r="5" fill="var(--warm)" stroke="currentColor"/>
+</g>
+<g fill="currentColor" font-size="12">
+<text x="15" y="96">光心 O</text><text x="182" y="152" fill="var(--warm)">+X 右</text><text x="19" y="183" fill="var(--ink)">+Y 下</text><text x="273" y="22" fill="var(--sky)">+Z 前</text>
+<text data-tag>点 P</text><text x="213" y="114">虚线 · 同一条视线</text>
+</g>
+</svg>
+<label>沿光轴的深度 Z <output>57 cm</output><input type="range" min="10" max="114" step=".5" value="57" aria-label="沿光轴的深度，单位为厘米"></label>
+<button type="button">一半深度</button><button type="button">方块原位</button><button type="button">两倍深度</button>
+<div class="result" aria-live="polite"></div>
+<div style="position:relative;margin:14px 0">
+<img src="view-600.png" width="960" height="640" style="display:block;width:100%;height:auto;margin:0" alt="600 像素焦距的透视图，十字标出主点，圆圈标出橙色方块右上角 P 的像点 p">
+<svg viewBox="0 0 960 640" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%">
+<g stroke="white" stroke-width="5" fill="none" style="filter:drop-shadow(0 1px 2px #162439)">
+<path d="M6 95V6H152l-16-8m16 8-16 8M6 95l-7-16m7 16 8-16"/>
+<path d="M464 320H496M480 304V336M480 320H580V372" stroke-dasharray="7 4"/>
+<circle cx="580" cy="372.63" r="12"/>
+</g>
+<g fill="white" font-size="32" stroke="#172a3b" stroke-width="6" paint-order="stroke">
+<text x="157" y="38">u</text><text x="13" y="124">v</text><text x="385" y="306">主点</text><text x="602" y="405">像点 p</text>
+</g>
+</svg>
+</div>
+<small>照片作定位参考。圆圈始终标在 (579.5, 372.13)。滑块移动的是一个假想点，只有在 57 厘米处它才与点 P 重合。</small>
+<script>
+(()=>{
+ const el=document.currentScript.parentElement,get=s=>el.querySelector(s), input=get('input');
+ function draw(){
+ const z=Number(input.value),x=z/6,y=z*5/57;
+ // Oblique projection of the three basis vectors. Keep the camera fixed.
+ const a=68+1.8*z,b=101-.72*z,c=a+1.8*x,d=b+.76*x,e=d+1.8*y;
+ get('[data-components]').setAttribute('d','M'+a+' '+b+'L'+c+' '+d+'V'+e);
+ get('[data-point]').setAttribute('cx',c);get('[data-point]').setAttribute('cy',e);
+ get('[data-tag]').setAttribute('x',c+6);get('[data-tag]').setAttribute('y',e+17);
+ get('[data-tag]').textContent=z===57?'点 P':'假想点 Q';get('output').textContent=z+' cm';
+ get('.result').textContent='相机坐标（厘米）　X = '+x.toFixed(2)+'，Y = '+y.toFixed(2)+'，Z = '+z+'。投影像素不变。';
+ }
+ input.oninput=draw;el.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{input.value=[28.5,57,114][i];draw()});draw();
+})();
+</script>
+</section>

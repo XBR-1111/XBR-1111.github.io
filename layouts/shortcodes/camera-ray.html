@@ -1,0 +1,53 @@
+<section class="lab rays" id="projection">
+<strong>同一条视线，两种量法</strong>
+<p class="prompt">从正上方看相机。橙色量直线，绿色量圆弧。拖动角度，观察两段长度怎样变化。</p>
+<svg viewBox="0 0 360 207" role="img" aria-label="从光心向右偏转的射线，与成像平面的交点，以及半径相同的圆弧">
+<g fill="none" stroke="currentColor" stroke-width="1.1">
+<path d="M44 166V23l-4 7m4-7 4 7M44 166H336l-7 -4m7 4-7 4"/>
+<path d="M14 94H344" stroke-dasharray="4 3"/>
+<path d="M44 94A72 72 0 0 1 116 166" opacity=".4"/>
+<path d="M28 94V166M24 94H32M24 166H32"/>
+<path data-angle stroke="var(--sky)" stroke-width="1.5"/>
+<path data-ray stroke="var(--sky)" stroke-width="2.3"/>
+<path data-arc stroke="var(--ink)" stroke-width="4"/>
+<path data-segment stroke="var(--warm)" stroke-width="4"/>
+<circle cx="44" cy="166" r="3.5" fill="currentColor"/>
+<circle data-tip r="4" fill="var(--warm)" stroke="none"/>
+<circle data-end r="4" fill="var(--ink)" stroke="none"/>
+</g>
+<g font-size="12" fill="currentColor">
+<text x="55" y="25">光轴 +Z</text><text x="282" y="186">向右 +X</text>
+<text x="14" y="134" font-style="italic">f</text><text x="19" y="186">光心 O</text><text data-theta font-size="13" fill="var(--sky)">θ</text>
+<text x="163" y="61" fill="var(--warm)">透视 · 直线长 f tan θ</text>
+<text x="165" y="142" fill="var(--ink)">等距鱼眼 · 弧长 fθ</text>
+<text x="225" y="110">虚拟成像平面</text>
+</g>
+</svg>
+<label>偏离光轴的角度 <output>45°</output><input type="range" min="0" max="75" value="45" step="1" aria-label="偏离光轴的角度，单位为度"></label>
+<button type="button">15°</button><button type="button">45°</button><button type="button">60°</button><button type="button">75°</button>
+<div class="result" aria-live="polite"></div>
+<small>两种投影的焦距参数都取 355 像素。前方的虚拟平面和圆弧用来作图，实际感光元件仍然可以是平的。</small>
+<script>
+(()=>{
+ const el=document.currentScript.parentElement, get=s=>el.querySelector(s);
+ const input=get('input');
+ function draw(){
+ const a=Number(input.value)*Math.PI/180, x=44+72*Math.tan(a), u=44+72*Math.sin(a), v=166-72*Math.cos(a);
+ get('output').textContent=input.value+'°';
+ get('[data-angle]').setAttribute('d','M44 139 A27 27 0 0 1 '+(44+27*Math.sin(a))+' '+(166-27*Math.cos(a)));
+ get('[data-theta]').setAttribute('x',44+46*Math.sin(a/2)-3);
+ get('[data-theta]').setAttribute('y',170-46*Math.cos(a/2));
+ get('[data-theta]').textContent=Number(input.value)>=19?'θ':'';
+ get('[data-ray]').setAttribute('d','M44 166L'+x+' 94');
+ get('[data-arc]').setAttribute('d','M44 94 A72 72 0 0 1 '+u+' '+v);
+ get('[data-segment]').setAttribute('d','M44 94H'+x);
+ for(const [id,X,Y] of [['tip',x,94],['end',u,v]]){
+ const dot=get('[data-'+id+']');dot.setAttribute('cx',X);dot.setAttribute('cy',Y);
+ }
+ const report=r=>r.toFixed(1)+' 像素'+(r>480?'（超出右边界）':'（画面内）');
+ get('.result').textContent='距主点的距离　透视 '+report(355*Math.tan(a))+'，等距鱼眼 '+report(355*a)+'。';
+ }
+ input.oninput=draw;el.querySelectorAll('button').forEach(b=>b.onclick=()=>{input.value=parseInt(b.textContent);draw()});draw();
+})();
+</script>
+</section>

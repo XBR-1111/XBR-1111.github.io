@@ -1,0 +1,51 @@
+<section id="experiment" tabindex="-1" class="lab camera-lab" aria-label="鱼眼与透视投影对照">
+  <strong>同一帧，换三种视野</strong>
+  <p class="prompt">看后墙的横杆和桌面网格，再找右侧蓝块。拖动分界线可查看整张原图或整张输出图。</p>
+  <div class="camera-stage">
+    <img src="fisheye.png" alt="等距鱼眼图，后墙立柱和桌面线条弯曲，左右方块完整可见" width="960" height="640">
+    {{ range slice "400" "600" "880" }}
+    <img class="persp" src="view-{{ . }}.png" alt="透视输出，焦距 {{ . }} 像素" width="960" height="640" {{ if ne . "400" }}hidden{{ end }}>
+    {{ end }}
+    <span>鱼眼原图</span><span>透视输出</span>
+  </div>
+  <label>左右对照 <input type="range" min="0" max="100" value="50" aria-label="鱼眼图占比"></label>
+  <div class="camera-tools">
+    <button type="button">全看原图</button><button type="button">左右对照</button><button type="button">全看输出</button>
+  </div>
+  <label>输出焦距（像素）<select><option>400 · 宽视野</option><option>600 · 中等视野</option><option>880 · 窄视野</option></select></label>
+  <div class="result" aria-live="polite">输出水平视场约 100.4°。右侧蓝块有一角超出了画面。</div>
+  <noscript>当前显示 400 像素焦距的左右对照。启用 JavaScript 后可以切换视野。</noscript>
+  <style>
+  .camera-lab .camera-stage{position:relative;--cut:50%;margin:10px 0;overflow:hidden;border-radius:8px}
+  .post-content .camera-lab .camera-stage img{display:block;width:100%;height:auto;border-radius:0;margin:0}
+  .camera-stage .persp{position:absolute;inset:0;clip-path:inset(0 0 0 var(--cut))}
+  .camera-stage:after{content:"";position:absolute;left:var(--cut);top:0;bottom:0;width:2px;background:white;box-shadow:0 0 2px #223}
+  .camera-stage span{position:absolute;top:6px;padding:2px 7px;background:#122639df;color:white;font-size:13px;border-radius:5px}
+  .camera-stage span:first-of-type{left:6px}.camera-stage span:last-of-type{right:6px}
+  .post-content .camera-lab .camera-stage [hidden]{display:none}
+  .camera-tools{margin-bottom:12px}.camera-lab button{margin-top:0}
+  </style>
+  <script>
+  (()=>{
+    const root=document.currentScript.parentElement, stage=root.querySelector('.camera-stage');
+    const slider=root.querySelector('input'), select=root.querySelector('select');
+    function show(x){
+      slider.value=x;
+      stage.style.setProperty('--cut',x+'%');
+      const labels=stage.querySelectorAll('span');
+      labels[0].hidden=x<30; labels[1].hidden=x>70;
+    }
+    slider.oninput=()=>show(+slider.value);
+    root.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>show([100,50,0][i]));
+    select.onchange=()=>{
+      const i=select.selectedIndex;
+      stage.querySelectorAll('.persp').forEach((img,j)=>img.hidden=i!==j);
+      root.querySelector('.result').textContent=[
+        '输出水平视场约 100.4°。右侧蓝块有一角超出了画面。',
+        '输出水平视场约 77.3°。两侧方块都只剩一部分。',
+        '输出水平视场约 57.2°。橙块变大，蓝块已经看不见了。'
+      ][i];show(0);
+    };
+  })();
+  </script>
+</section>
