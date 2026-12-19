@@ -1,0 +1,20 @@
+<figure class="lab" id="rtc-actions">
+<style>
+#rtc-actions .phase{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.3fr);gap:4px;margin:8px 0 14px}
+#rtc-actions .phase span{text-align:center;font-size:14px;padding:5px 0;border-radius:4px;background:#945019;color:white}
+#rtc-actions .phase span:last-child{background:#14665e}
+#rtc-actions .methods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#rtc-actions .methods div{border:1px solid var(--border);border-radius:8px;padding:10px}
+#rtc-actions .methods strong{font-size:1em;margin-bottom:5px}
+</style>
+<strong>同一段等待时间，两种新块生成方式</strong>
+<small>沿用论文图 3 的索引。两种方式均在第 0 步前开始推理，示例把延迟固定为 4 步。</small>
+<div class="phase" aria-label="第 0 到第 3 步由旧块执行，第 4 步由新块接管">
+{{ range seq 0 4 }}<span>{{ . }}</span>{{ end }}
+</div>
+<small>棕色格由旧块提供。绿色格是新块接管的第一步。</small>
+<div class="methods">
+<div><strong>直接异步拼接</strong><small>按新观测采样。第 4 步取普通采样结果对应的动作。</small></div>
+<div><strong>RTC</strong><small>按新观测采样，每轮增加旧块引导。第 4 步取引导采样结果对应的动作。</small></div>
+</div>
+</figure>

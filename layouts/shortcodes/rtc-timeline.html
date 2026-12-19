@@ -1,0 +1,104 @@
+<section class="lab" id="rtc-timeline" aria-label="RTC 动作供给与软掩码">
+<style>
+#rtc-timeline .track{display:grid;gap:2px;margin:4px 0 12px}
+#rtc-timeline .track span{min-width:0;text-align:center;border-radius:3px;line-height:1.9;font-size:clamp(9px,2.5vw,13px)}
+#rtc-timeline .old{background:#925021;color:#fff}
+#rtc-timeline .new{background:#28679e;color:#fff}
+#rtc-timeline .gap{background:repeating-linear-gradient(135deg,#7c2547 0 5px,#a34366 5px 9px);color:#fff}
+#rtc-timeline .weight{background:var(--mask-color);color:#122b28}
+#rtc-timeline .legend{display:flex;gap:3px 15px;flex-wrap:wrap}
+#rtc-timeline i{display:inline-block;width:12px;height:12px;margin-right:4px;border-radius:2px}
+#rtc-timeline [data-mask-result]{font-variant-numeric:tabular-nums;margin-top:7px}
+#rtc-timeline .track+small{margin-top:6px}
+</style>
+<strong>同一组索引，分别看动作供给和引导权重</strong>
+<div class="controls">
+<label>观测到结果的延迟 <output></output><input type="range" min="0" max="360" step="5" value="80"></label>
+<label>相邻两轮推理的起点间隔 <output></output><input type="range" min="1" max="15" step="1" value="5"></label>
+</div>
+<small><b>动作供给</b> · 每格是一条控制指令，数字是动作索引</small>
+<div class="track" aria-hidden="true"></div>
+<div class="legend"><small><i class="old"></i>旧块</small><small><i class="new"></i>新块</small><small><i class="gap"></i>队列缺口</small></div>
+<div class="result" aria-live="polite"></div>
+<small><b>Soft Masking</b> · 深色权重高，浅色权重低</small>
+<div class="track" aria-hidden="true"></div>
+<small data-mask-result aria-live="polite"></small>
+<button type="button">恢复图 3 参数</button><button type="button">重现队列缺口</button>
+<small>单次交接示意。预测长度固定为 16 步，控制周期为 20 毫秒。演示假设预估延迟等于实际延迟。</small>
+<script>
+(() => {
+  const panel = document.currentScript.parentElement;
+  const [delay, interval] = panel.querySelectorAll('input');
+  const [delayValue, intervalValue] = panel.querySelectorAll('output');
+  const [execution, mask] = panel.querySelectorAll('.track');
+  const [reset, example] = panel.querySelectorAll('button');
+  const horizon = 16;
+
+  function renderTrack(track, count, describeCell, columns = count) {
+    track.style.gridTemplateColumns = 'repeat(' + columns + ',minmax(0,1fr))';
+    track.replaceChildren(...Array.from({length: count}, (_, index) => {
+      const {kind, label, weight} = describeCell(index);
+      const cell = document.createElement('span');
+      cell.className = kind;
+      cell.textContent = index;
+      cell.title = label;
+      if (weight !== undefined) cell.style.setProperty('--mask-color', 'hsl(164 35% ' + (96 - weight * 40) + '%)');
+      return cell;
+    }));
+  }
+
+  function render() {
+    const latency = Number(delay.value);
+    const stride = Number(interval.value);
+    const ready = Math.ceil(latency / 20);
+    const oldRemaining = horizon - stride;
+    const missing = Math.max(0, ready - oldRemaining);
+    const overlap = Math.max(0, oldRemaining - ready);
+    const columns = Math.max(horizon, ready);
+    delayValue.textContent = latency + ' ms';
+    intervalValue.textContent = stride + ' 步';
+
+    renderTrack(execution, columns, index => {
+      const kind = index >= ready ? 'new' : index < oldRemaining ? 'old' : 'gap';
+      const source = {old: '旧块下发', new: '新块下发', gap: '队列没有动作'};
+      return {kind, label: '索引 ' + index + ' · ' + source[kind]};
+    });
+    const availability = ready >= horizon ? '新块回来时，16 个槽位都已过期。'
+      : '新块从索引 ' + ready + ' 开始执行。';
+    panel.querySelector('.result').textContent = '旧块还剩 ' + oldRemaining + ' 步，等待期间需要 ' +
+      ready + ' 步。' + (missing ? '队列缺口 ' + missing + ' 步。' : '交接时还剩 ' + overlap + ' 步重叠。') + availability;
+
+    const explanation = panel.querySelector('[data-mask-result]');
+    if (missing) {
+      mask.replaceChildren();
+      explanation.textContent = '旧块覆盖不了等待期，无法提供完整的 Frozen Prefix。';
+      return;
+    }
+
+    const weightAt = index => {
+      if (index < ready) return 1;
+      if (index >= oldRemaining) return 0;
+      const position = (oldRemaining - index) / (oldRemaining - ready + 1);
+      return position * Math.exp(position - 1) / Math.expm1(1);
+    };
+    const format = value => Number(value.toFixed(3)).toString();
+    renderTrack(mask, horizon, index => {
+      const weight = weightAt(index);
+      return {kind: 'weight', weight, label: '索引 ' + index + ' · 权重 ' + format(weight)};
+    }, columns);
+    const parts = [];
+    if (ready > 0) parts.push('0–' + (ready - 1) + ' 权重为 1');
+    if (overlap > 0) parts.push(ready + '–' + (oldRemaining - 1) +
+      ' 从 ' + format(weightAt(ready)) + ' 降至 ' + format(weightAt(oldRemaining - 1)));
+    parts.push(oldRemaining + '–15 权重为 0');
+    explanation.textContent = parts.join('。') + '。';
+  }
+
+  delay.addEventListener('input', render);
+  interval.addEventListener('input', render);
+  reset.addEventListener('click', () => { delay.value = 80; interval.value = 5; render(); });
+  example.addEventListener('click', () => { delay.value = 240; interval.value = 8; render(); });
+  render();
+})();
+</script>
+</section>
