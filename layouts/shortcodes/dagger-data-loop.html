@@ -56,12 +56,15 @@
 .dagger-data-loop li:not(:last-child)::after{content:"↓";position:absolute;bottom:-20px;left:17px;color:var(--loop-accent);font-weight:750}
 .dagger-loop-number{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--loop-fill);color:var(--loop-accent);font-weight:750}
 .dagger-data-loop p{margin:3px 0 0}
-.dagger-loop-fork{display:grid;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr));margin:8px 0 0}
-.dagger-loop-fork div{background:var(--entry);border-radius:6px;padding:6px 7px}
-.dagger-loop-fork dt{font-weight:700}
-.dagger-loop-fork dd{margin:0;font-size:.9em}
+/* PaperMod renders ordinary description lists in a 25/75 split.
+   Each decision card has its own full-width title and description. */
+.dagger-data-loop .dagger-loop-fork{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr));margin:9px 0 0}
+.dagger-data-loop .dagger-loop-fork>div{min-width:0;background:var(--entry);border:1px solid var(--border);border-radius:6px;padding:8px}
+.dagger-data-loop .dagger-loop-fork>div>dt,.dagger-data-loop .dagger-loop-fork>div>dd{display:block;width:auto;margin:0;padding:0;line-height:1.5}
+.dagger-data-loop .dagger-loop-fork>div>dt{font-weight:700}
+.dagger-data-loop .dagger-loop-fork>div>dd{margin-top:2px;font-size:.9em}
 .dagger-loop-return b{color:var(--loop-accent)}
-@media(max-width:530px){.dagger-loop-fork{grid-template-columns:1fr}}
+@media(max-width:600px){.dagger-data-loop .dagger-loop-fork{grid-template-columns:1fr}}
 
 .dagger-loop-player{margin:13px 0;padding:13px 11px;background:var(--theme);border:1px solid var(--border);border-radius:9px}
 .dagger-loop-rail{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));isolation:isolate;--loop-position:10%}
