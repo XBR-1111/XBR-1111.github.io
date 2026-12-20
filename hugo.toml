@@ -35,6 +35,7 @@ url = '/search/'
 weight = 20
 
 [params]
+description = '许卜仁的具身智能技术博客，记录机器人数据采集、视觉与标定、动作策略和运动控制。'
 defaultTheme = 'auto'
 ShowReadingTime = true
 ShowPostNavLinks = true
@@ -44,8 +45,8 @@ ShowToc = true
 TocOpen = false
 
 [params.homeInfoParams]
-Title = '你好，我是卜仁 👋'
-Content = '具身智能工程师 · 量化投资 · 认知科学。这里是我的公开笔记本——把 Obsidian 里值得见人的部分搬出来，写给也写给自己。'
+Title = '卜仁的具身智能笔记'
+Content = '我做具身智能工程，写机器人数据采集、视觉与标定、动作策略和运动控制。每篇从一个具体问题讲起，尽量用算例和交互实验，让读者可以自己验证。'
 
 [[params.socialIcons]]
 name = 'github'
