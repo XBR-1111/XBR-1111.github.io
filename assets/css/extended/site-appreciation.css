@@ -1,0 +1,29 @@
+.site-appreciation {
+    width: min(100% - 2 * var(--gap), 320px);
+    margin: 0 auto 24px;
+    text-align: center;
+}
+
+.site-appreciation a {
+    display: block;
+    border-radius: 12px;
+}
+
+.site-appreciation a:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 4px;
+}
+
+.site-appreciation img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--border);
+    border-radius: inherit;
+}
+
+.site-appreciation figcaption {
+    margin-top: 8px;
+    color: var(--secondary);
+    font-size: 14px;
+}
