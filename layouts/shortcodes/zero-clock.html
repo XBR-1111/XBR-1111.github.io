@@ -1,0 +1,66 @@
+<div class="zlab zero-cadence">
+  <b>同一段 10 毫秒里的控制更新</b>
+  <svg viewBox="0 0 350 149" role="img" aria-label="S1 和 S0 更新时刻以及反馈到达时刻"></svg>
+  <label>反馈到达时间 <output></output>
+    <input type="range" min=".1" max="9.9" value="2.3" step=".1">
+  </label>
+  <label>试调 S0 频率
+    <select>
+      <option value="1">1,000 Hz（Helix 02 披露值）</option>
+      <option value="2">500 Hz（假设）</option>
+      <option value="5">200 Hz（假设）</option>
+    </select>
+  </label>
+  <div class="zr" aria-live="polite"></div>
+  <small>橙色虚线标记反馈到达时刻。大圆点标记两层各自的下一轮更新。实验让两层同步起跑，假设整毫秒到达的反馈赶得上当轮计算。2 毫秒是示例期限。</small>
+<script>
+(() => {
+  const lab = document.currentScript.parentElement;
+  const arrivalInput = lab.querySelector('input');
+  const periodInput = lab.querySelector('select');
+  const graph = lab.querySelector('svg');
+  const readout = lab.querySelector('.zr');
+  const position = time => 25 + time * 29.5;
+
+  function render() {
+    const arrivalMs = Number(arrivalInput.value);
+    const s0Period = Number(periodInput.value);
+    const nextS0 = Math.ceil(arrivalMs / s0Period) * s0Period;
+    const nextS1 = Math.ceil(arrivalMs / 5) * 5;
+    const waitMs = nextS0 - arrivalMs;
+    const s0Hz = (1000 / s0Period).toLocaleString('zh-CN');
+    const cursor = position(arrivalMs);
+    const marks = [];
+    for (const [rowY, period, next] of [[40, 5, nextS1], [100, s0Period, nextS0]]) {
+      for (let tick = 0; tick <= 10; tick += period) {
+        const prominent = tick === next;
+        marks.push('<circle cx="' + position(tick) + '" cy="' + rowY + '" r="' + (prominent ? 7 : 3.5) + '" fill="' + (prominent ? 'var(--z)' : 'var(--secondary)') + '"/>');
+      }
+    }
+    const labels = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(tick =>
+      '<text x="' + position(tick) + '" y="137" text-anchor="middle">' + (tick === 10 ? '10 ms' : tick) + '</text>'
+    );
+    graph.innerHTML =
+      '<text x="10" y="16">S1 · 200 Hz</text>' +
+      '<text x="10" y="77">S0 · ' + s0Hz + ' Hz</text>' +
+      '<path stroke="var(--border)" d="M25 40H320M25 100H320"/>' +
+      '<path d="M' + cursor + ' 25V116" stroke="var(--o)" stroke-width="2" stroke-dasharray="4 2"/>' +
+      marks.join('') + labels.join('');
+
+    lab.querySelector('output').textContent = arrivalMs.toFixed(1) + ' ms';
+    const meetsDeadline = waitMs <= 2 + 1e-9;
+    const result = meetsDeadline ? '赶得上 2 ms 的指令更新期限' : '错过 2 ms 的指令更新期限';
+    readout.innerHTML = '下一轮更新 <strong>S0 第 ' + nextS0 + ' ms</strong>　S1 第 ' + nextS1 +
+      ' ms<br>S0 等待 ' + waitMs.toFixed(1) + ' ms，<strong class="' + (meetsDeadline ? '' : 'zo') + '">' + result + '</strong>。';
+  }
+
+  arrivalInput.addEventListener('input', render);
+  periodInput.addEventListener('change', render);
+  render();
+})();
+</script>
+</div>
+<style>
+.zero-cadence select{display:block;max-width:100%;padding:6px 8px;margin-top:5px;background:var(--theme);color:inherit;border:1px solid var(--border);border-radius:6px;font:inherit}
+.zero-cadence .zo{color:var(--o)}
+</style>

@@ -1,0 +1,26 @@
+<figure class="zlab zero-training">
+  <figcaption><strong>运动跟踪器在仿真里怎样学习</strong></figcaption>
+  <div class="training-reference"><b>人体示范 → 运动重定向</b><span>得到机器人可用的参考姿态与速度</span></div>
+  <div class="training-grid">
+    <div><b>跟踪策略</b><span>读身体状态与参考，决定怎样出力</span></div>
+    <div><b>物理仿真</b><span>施加指令，算出下一时刻的身体状态</span></div>
+    <div><b>更新策略</b><span>根据多步回报调整控制策略</span></div>
+    <div><b>评估本步</b><span>比较实际运动和参考运动，给出奖励</span></div>
+  </div>
+  <small>每个控制步，仿真得到的状态会送回跟踪策略。训练算法用多步结果更新策略。示意图参考 <a href="https://xbpeng.github.io/projects/DeepMimic/index.html">DeepMimic</a> 与 <a href="https://arxiv.org/html/2508.08241v4">BeyondMimic</a>。</small>
+</figure>
+<style>
+.zero-training .training-reference,
+.zero-training .training-grid>div{box-sizing:border-box;border:1px solid var(--border);border-radius:8px;background:var(--theme);padding:9px 12px}
+.zero-training .training-reference{margin-top:12px;border-left:3px solid var(--b)}
+.zero-training span{display:block;font-size:.92em}
+.zero-training .training-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:20px}
+.zero-training .training-grid>div{position:relative}
+.zero-training .training-grid>div::after,.zero-training .training-grid>div:first-child::before{position:absolute;color:var(--secondary);font-size:16px;font-weight:650}
+.zero-training .training-grid>div:first-child::before{content:"↓";top:-24px;left:15px}
+.zero-training .training-grid>div:first-child::after{content:"→";right:-18px;top:36%}
+.zero-training .training-grid>div:nth-child(2)::after{content:"↓";bottom:-24px;left:50%}
+.zero-training .training-grid>div:nth-child(3)::after{content:"↑";top:-24px;left:55%}
+.zero-training .training-grid>div:nth-child(4)::after{content:"←";left:-18px;top:36%}
+@media(max-width:360px){.zero-training .training-grid>div{padding:8px}}
+</style>

@@ -1,0 +1,75 @@
+<div class="zlab zero-pd"><b>肘关节负载实验</b>　1 kg · 力臂 0.30 m
+<fieldset class="zero-pd-modes">
+  <legend>对比负载补偿</legend>
+  <div class="zero-pd-options">
+    <label>
+      <input type="radio" name="zero-pd-mode" value="off" data-mode="off" aria-describedby="zero-pd-off-desc">
+      <span><strong>关闭补偿</strong><small id="zero-pd-off-desc">位置设定值保持 30°</small></span>
+    </label>
+    <label>
+      <input type="radio" name="zero-pd-mode" value="on" data-mode="on" aria-describedby="zero-pd-on-desc" checked>
+      <span><strong>开启补偿</strong><small id="zero-pd-on-desc">加载 100 ms 后提高设定值</small></span>
+    </label>
+  </div>
+</fieldset>
+<label>比例增益 Kp <output></output><input type="range" data-control="kp" min="20" max="90" value="30"></label>
+<label>阻尼增益 Kd <output></output><input type="range" data-control="kd" min=".5" max="12" step=".1" value="4.9"></label>
+<button type="button" data-preset="low-damping">低阻尼</button>
+<button type="button" data-preset="double-stiffness">双倍刚度</button>
+<button type="button" data-preset="reset">恢复初始值</button>
+<svg viewBox="0 0 348 300" role="img" aria-label="关节实测角、设定值和电机额外力矩随时间变化"></svg>
+<label>查看时刻 <output></output><input type="range" data-control="time" min="0" max="3000" value="600" step="1"></label>
+<div class="zr"></div><small>竖虚线为放瓶时刻，蓝线标出读数时刻。图中力矩为电机额外输出，未扣除外部负载。滑动增益会重新计算整段过程。</small>
+<script>
+(() => {
+const box = document.currentScript.parentElement;
+const p = box.querySelector('[data-control="kp"]');
+const d = box.querySelector('[data-control="kd"]');
+const t = box.querySelector('[data-control="time"]');
+const compensationOff = box.querySelector('[data-mode="off"]');
+const compensationOn = box.querySelector('[data-mode="on"]');
+const [po, do1, to] = box.querySelectorAll('output');
+const s = box.querySelector('svg');
+const z = box.querySelector('.zr');
+const deg = 180 / Math.PI;
+function run(){
+let k=+p.value,b=+d.value,v=0,q=0,A=[],T=[],S=[];
+for(let i=0;i<=3000;i++){let L=i>=500?3:0,u=compensationOn.checked&&i>=600?3/k:0,tau=k*(u-q)-b*v;A.push(30+q*deg);T.push(tau);S.push(30+u*deg);v+=(tau-L)*.005;q+=v*.001}
+po.textContent=k+' N·m/rad';do1.textContent=b.toFixed(1)+' N·m·s/rad';let j=+t.value;to.textContent=(j/1000).toFixed(3)+' s';
+let X=i=>40+i/10,Y=a=>37+(40-a)*4.65,U=a=>255-a*6.5;
+function path(data,f,col){let out='';for(let i=0;i<=3000;i+=2)out+=(i?'L':'M')+X(i).toFixed(1)+' '+f(data[i]).toFixed(2);return '<path fill="none" stroke-width="2" stroke="var(--'+col+')" d="'+out+'"/>'}
+let h='<text x="4" y="15">角度 °</text><text x="88" y="15" fill="var(--z)">实测值</text><text x="163" y="15" fill="var(--o)">设定值</text><text x="250" y="15">目标 30°</text><text x="4" y="186">电机额外力矩 N·m</text>';
+for(let [F,arr] of [[Y,[15,20,25,30,35,40]],[U,[-2,0,3,6,9]]])for(let a of arr)h+='<path d="M40 '+F(a)+'h300" stroke="'+(a===30?'currentColor':'var(--border)')+'" stroke-dasharray="4 3"/><text text-anchor="end" x="31" y="'+(F(a)+4)+'">'+a+'</text>';
+for(let i=0;i<=6;i++)h+='<text x="'+X(i*500)+'" y="288" text-anchor="middle">'+(i===6?'3 s':i/2)+'</text>';
+s.innerHTML=h+'<path d="M90 25V165M90 192V268" stroke="currentColor" stroke-dasharray="3 4"/>'+path(S,Y,'o')+path(A,Y,'z')+path(T,U,'z')+'<path d="M'+X(j)+' 25V165M'+X(j)+' 192V268" stroke="var(--b)"/>'+[[A,Y,'z'],[S,Y,'o'],[T,U,'z']].map(([D,F,C])=>'<circle cx="'+X(j)+'" cy="'+F(D[j])+'" r="3.5" fill="var(--'+C+')"/>').join('');
+z.innerHTML='<b>实测 '+A[j].toFixed(2)+'°</b>　<span class="zo">设定 '+S[j].toFixed(2)+'°</span>　额外力矩 '+T[j].toFixed(2)+' N·m<br>最低 '+Math.min(...A).toFixed(2)+'°　理论平衡角 '+(30-(compensationOn.checked?0:3/k*deg)).toFixed(2)+'°'}
+box.addEventListener('input', run);
+for (const button of box.querySelectorAll('[data-preset]')) {
+  button.addEventListener('click', () => {
+    const preset = button.dataset.preset;
+    const reset = preset === 'reset';
+    p.value = preset === 'double-stiffness' ? 60 : 30;
+    d.value = preset === 'low-damping' ? 0.8 : 4.9;
+    (reset ? compensationOn : compensationOff).checked = true;
+    t.value = reset ? 600 : 3000;
+    run();
+  });
+}
+run();
+})();
+</script></div>
+<style>
+.zero-pd-modes{min-inline-size:0;margin:16px 0;padding:0;border:0}
+.zero-pd-modes legend{font-weight:700;padding:0;margin-bottom:7px}
+.zero-pd-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.zero-pd-options label{display:flex;align-items:flex-start;gap:9px;min-height:64px;padding:11px;box-sizing:border-box;margin:0;border:1px solid var(--border);border-radius:9px;background:var(--theme);cursor:pointer}
+.zero-pd-options input{inline-size:18px;block-size:18px;flex:0 0 auto;margin:3px 0 0;cursor:pointer}
+.zero-pd-options strong{display:block;color:var(--primary);font-size:1.05em}
+.zero-pd-options small{margin:1px 0 0;line-height:1.35}
+.zero-pd-options label:has(input:checked){border-color:var(--z);box-shadow:inset 0 0 0 1px var(--z);background:color-mix(in srgb,var(--z) 10%,var(--theme))}
+.zero-pd-options label:has(input:focus-visible){outline:2px solid var(--z);outline-offset:3px}
+@media(max-width:350px){
+ .zero-pd-options{gap:7px}
+ .zero-pd-options label{gap:6px;padding:9px 8px}
+}
+</style>

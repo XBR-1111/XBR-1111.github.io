@@ -1,0 +1,31 @@
+<style>
+.zlab{--z:#08796e;--o:#b45015;--b:#4864ae;background:var(--entry);color:var(--primary);border:1px solid var(--border);padding:clamp(12px,3vw,23px);border-radius:14px;margin:26px auto;font:15px/1.65 system-ui,sans-serif;box-sizing:border-box}
+@media(prefers-color-scheme:dark){.zlab{--z:#5ad8c6;--o:#ffb274;--b:#99baff}}
+.zlab svg{display:block;width:100%;margin:10px auto;overflow:visible;max-width:560px;font-size:13px;fill:currentColor}
+.zlab label{display:block;margin:8px 0}.zlab input[type=range]{width:100%;display:block;margin:7px 0;accent-color:var(--z);cursor:pointer}.zlab input{accent-color:var(--z)}.zlab b,.zlab strong{color:var(--z)}.zlab output{float:right;font-variant-numeric:tabular-nums}.zlab small{display:block;color:var(--secondary);margin:10px 0 0;font-size:13px}.zlab button{border:1px solid var(--border);background:var(--theme);color:inherit;font:inherit;padding:5px 10px;border-radius:7px;cursor:pointer;margin:4px 5px 4px 0}.zlab button[aria-pressed=true]{color:var(--theme);background:var(--z)}.zlab .zr{display:block;padding:10px 0 0;margin-top:12px;border-top:1px solid var(--border);font-variant-numeric:tabular-nums}.zlab .zo{color:var(--o)}.zlab .zb{color:var(--b)}.zlab g{font-variant-numeric:tabular-nums}
+</style>
+<figure class="zlab zero-body-loop">
+  <b>端盘时的身体反馈回路</b>
+  <svg viewBox="0 0 335 256" role="img" aria-labelledby="zero-loop-title zero-loop-desc">
+    <title id="zero-loop-title">S1 和 S0 的关节控制接口</title>
+    <desc id="zero-loop-desc">S1 以 200 赫兹生成全身关节目标。S0 以 1000 赫兹结合目标与身体状态更新关节级执行器指令。</desc>
+    <g fill="var(--theme)" stroke="var(--border)">
+      <rect x="7" y="6" width="191" height="48" rx="7"/>
+      <rect x="7" y="96" width="191" height="62" rx="7" stroke="var(--z)"/>
+      <rect x="7" y="204" width="191" height="44" rx="7"/>
+    </g>
+    <path d="M28 54V91M28 158V199M198 225H265V124H203" fill="none" stroke="var(--z)" stroke-width="2"/>
+    <path d="M23 88l5 8 5-8M23 196l5 8 5-8M206 119l-8 5 8 5" fill="var(--z)"/>
+    <text x="19" y="25" font-weight="bold">S1　视觉运动策略</text>
+    <text x="19" y="44" fill="var(--secondary)" font-size="11.5">200 Hz · 每 5 ms 更新目标</text>
+    <text x="43" y="80" fill="var(--z)">全身关节目标</text>
+    <text x="19" y="115" fill="var(--z)" font-weight="bold">S0　反馈控制</text>
+    <text x="19" y="133" font-size="11.5">目标与实测状态 → 执行器指令</text>
+    <text x="19" y="149" fill="var(--secondary)" font-size="11.5">1,000 Hz · 每 1 ms 更新指令</text>
+    <text x="43" y="179" fill="var(--z)">关节级执行器指令</text>
+    <text x="19" y="231">驱动器与机器人身体</text>
+    <text x="265" y="93" text-anchor="middle">身体反馈</text>
+    <text x="265" y="111" text-anchor="middle" font-size="11">关节状态、机身状态</text>
+  </svg>
+  <figcaption><small>图中只展开 S1 到 S0 的控制接口。频率取自 Figure Helix 02 的公开介绍。</small></figcaption>
+</figure>

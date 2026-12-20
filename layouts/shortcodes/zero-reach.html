@@ -1,0 +1,7 @@
+<div class="zlab"><b>两段手臂的运动重定向</b>
+<label>肩到托盘把手的距离 <output></output><input type="range" min="30" max="60" value="45"></label>
+<svg viewBox="0 0 340 399" role="img" aria-label="人体示范、直接复制关节角、优先手的位置，三种姿态对比"></svg><div class="zr"></div>
+<small>简化为平面两连杆，肩与把手等高，取肘朝下的一组解。灰色虚线穿过目标，圆点表示肩、肘、腕。未考虑关节限位和碰撞。</small>
+<script>(()=>{let b=document.currentScript.parentElement,r=b.querySelector('input');function draw(){let d=+r.value,h=Math.sqrt(900-d*d/4),e=Math.min(50,d),x=(e*e+26*26-24*24)/(2*e),y=Math.sqrt(Math.max(0,676-x*x)),X=i=>40+i*4,s='<path stroke="var(--secondary)" stroke-dasharray="4 4" d="M'+X(d)+' 20V390"/>';
+for(let [n,title,j,k,w,v,color] of [[0,'人体示范',d/2,h,d,0,'b'],[1,'机器人 · 复制角度',26*d/60,26*h/30,50*d/60,2*h/30,'o'],[2,'机器人 · 优先手的位置',x,y,e,0,'z']]){let Y=31+n*133,L=Y+k*4,W=Y+v*4;s+='<text x="10" y="'+(Y-17)+'">'+title+'</text><path stroke="var(--'+color+')" stroke-linecap="round" stroke-width="6" fill="none" d="M40 '+Y+'L'+X(j)+' '+L+'L'+X(w)+' '+W+'"/><path d="M'+X(d)+' '+(Y-7)+'v14" stroke="currentColor" stroke-width="3"/>';for(let [i,m] of [[40,Y],[X(j),L],[X(w),W]])s+='<circle cx="'+i+'" cy="'+m+'" r="4" stroke="var(--'+color+')" stroke-width="2" fill="var(--theme)"/>'}
+b.querySelector('svg').innerHTML=s;b.querySelector('output').textContent=d+' cm';b.querySelector('.zr').innerHTML='<span class="zo">复制角度，腕部相差 '+Math.hypot(d/6,2*h/30).toFixed(1)+' cm。</span><br><b>'+(d>50?'完全伸直还差 '+(d-50)+' cm。':'调整关节后，可以够到。')+'</b>'}r.oninput=draw;draw()})()</script></div>

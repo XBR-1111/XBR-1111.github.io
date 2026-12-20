@@ -1,0 +1,50 @@
+<figure class="zero-tray-sequence">
+  <ol aria-label="机器人端托盘时的三个阶段">
+    {{- $panels := slice
+      (dict "image" "tray-empty.webp" "title" "空盘稳住" "alt" "托盘与目标高度齐平" "detail" "托盘处在目标高度。")
+      (dict "image" "tray-load.webp" "title" "放瓶后下沉" "alt" "水瓶压住托盘，托盘低于目标高度，橙色箭头朝下" "detail" "原来的力矩托不住。")
+      (dict "image" "tray-recover.webp" "title" "补偿后稳住" "alt" "肘部有绿色力矩箭头，托盘回到目标高度" "detail" "控制器增加肘关节力矩。")
+    -}}
+    {{- range $panels }}
+    {{- $artwork := $.Page.Resources.Get .image }}
+    <li>
+      <img src="data:image/webp;base64,{{ $artwork.Content | base64Encode | safeURL }}" width="280" height="176" alt="{{ .alt }}">
+      <div>
+        <strong>{{ .title }}</strong>
+        <span>{{ .detail }}</span>
+      </div>
+    </li>
+    {{- end }}
+  </ol>
+  <figcaption>虚线标出目标高度。橙箭头表示下沉，绿弧箭头表示抬起前臂的力矩。幅度为示意。</figcaption>
+</figure>
+<style>
+.zero-tray-sequence{margin:24px 0;font:15px/1.55 system-ui,sans-serif}
+.zero-tray-sequence ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;list-style:none;padding:0;margin:0}
+.zero-tray-sequence li{background:var(--entry);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.zero-tray-sequence img{display:block;width:100%;height:auto;margin:0}
+.zero-tray-sequence li div{padding:9px 10px}
+.zero-tray-sequence li strong,.zero-tray-sequence li span{display:block}
+.zero-tray-sequence li span,.zero-tray-sequence figcaption{font-size:13px;color:var(--secondary)}
+.zero-tray-sequence figcaption{margin-top:9px}
+@media(max-width:530px){
+  .zero-tray-sequence{margin:14px 0}
+  .zero-tray-sequence ol{gap:6px}
+  .zero-tray-sequence li div{padding:6px}
+  .zero-tray-sequence li strong{font-size:13px;line-height:1.4}
+  .zero-tray-sequence li span{font-size:12px;line-height:1.4}
+}
+/* Keep the opening figure visible with the blog's article header. */
+.post-single:has(.zero-tray-sequence) .post-description{display:none}
+.post-content .zero-tray-sequence{margin:16px 0 24px}
+.post-content .zero-tray-sequence ol{padding:0;margin:0}
+.post-content .zero-tray-sequence li{margin:0;line-height:1.45}
+.post-content .zero-tray-sequence img{border-radius:0;margin:0}
+.post-content .zero-tray-sequence figcaption{font-size:13px;line-height:1.45;margin:8px 0 0;text-align:left}
+@media(max-width:620px){
+  .post-single:has(.zero-tray-sequence) .post-header{margin:7px 0 13px}
+  .post-single:has(.zero-tray-sequence) .post-title{font-size:clamp(26px,5.8vw,34px);line-height:1.25}
+  .post-content:has(.zero-tray-sequence)>p:first-child{line-height:1.65;margin-bottom:14px}
+  .post-content .zero-tray-sequence li{font-size:15px}
+}
+</style>

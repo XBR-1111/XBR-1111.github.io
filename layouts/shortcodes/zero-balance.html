@@ -1,0 +1,11 @@
+<div class="zlab"><b>合成质心离脚尖还有多远？</b>
+<label>身体连空盘的质心 <output></output><input type="range" min="-5" max="10" step=".5" value="9"></label>
+<label>水瓶的水平位置 <output></output><input type="range" min="20" max="80" value="70"></label>
+<svg viewBox="0 0 340 188" role="img" aria-label="全景与脚尖附近局部放大图"></svg><div class="zr"></div>
+<button type="button">身体后移 1 cm</button><button type="button">瓶子收近 50 cm</button><button type="button">重置</button>
+<small>上图按水平距离绘制，点的高度只为错开标签。下图放大脚尖附近，超出局部范围时看上图。</small>
+<script>(()=>{let b=document.currentScript.parentElement,[u,v]=b.querySelectorAll('input'),[a,d]=b.querySelectorAll('output');function run(){let x=+u.value,y=+v.value,c=(50*x+y)/51,g=10-c,C=g<0?'var(--o)':'var(--z)',X=n=>49+n*3.2,Z=n=>170+(n-10)*60;
+a.textContent=x+' cm';d.textContent=y+' cm';
+b.querySelector('svg').innerHTML='<path d="M17 93H313" stroke="currentColor"/><path d="M17 93H81" stroke="var(--z)" stroke-width="7"/><text x="12" y="114">−10</text><text x="66" y="114">+10 cm</text><text x="'+X(x)+'" y="21" text-anchor="middle">50 kg</text><circle cx="'+X(x)+'" cy="42" r="13" fill="var(--b)"/><circle cx="'+X(y)+'" cy="42" r="6" fill="var(--o)"/><text x="'+X(y)+'" y="21" text-anchor="middle">1 kg</text><path d="M'+X(x)+' 42H'+X(y)+'" stroke="var(--secondary)"/><path d="M'+X(c)+' 42V93" stroke="'+C+'" stroke-dasharray="4 2"/><circle cx="'+X(c)+'" cy="93" r="5" fill="'+C+'"/><text x="138" y="78" fill="'+C+'">合成质心 '+c.toFixed(2)+' cm</text><path d="M20 153H320" stroke="currentColor"/><path d="M20 153H170" stroke="var(--z)" stroke-width="7"/><text x="20" y="139">脚尖附近</text><text x="46" y="176">8</text><text x="170" y="176" text-anchor="middle">脚尖 10</text><text x="277" y="176">12 cm</text>'+(Z(c)>=20?'<circle cx="'+Z(c)+'" cy="153" r="6" fill="'+C+'"/><path d="M'+Z(c)+' 125v28" stroke="'+C+'" stroke-width="2"/>':'');
+b.querySelector('.zr').innerHTML='<strong style="color:'+C+'">'+(Math.abs(g)<1e-8?'刚好在脚尖，没有余量':g>0?'距脚尖 '+(10*g).toFixed(1)+' mm':'越过脚尖 '+(-10*g).toFixed(1)+' mm')+'</strong>'}
+b.oninput=run;b.querySelectorAll('button').forEach((t,i)=>t.onclick=()=>{u.value=i===0?8:9;v.value=i===1?20:70;run()});run()})()</script></div>

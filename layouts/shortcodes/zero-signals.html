@@ -1,0 +1,19 @@
+<figure class="zlab zero-flow">
+  <figcaption><strong>参考角、实测角、设定值分别在哪里？</strong></figcaption>
+  <ol aria-label="从控制策略到电机">
+    <li><b>① 控制策略</b><span>根据参考与实测状态输出动作</span></li>
+    <li><b>② 动作解码</b><span>动作缩放后加到默认角，得到设定值</span></li>
+    <li><b>③ 电机驱动器</b><span>结合设定值、实测角和速度计算力矩</span></li>
+  </ol>
+  <small><strong>身体反馈</strong>　关节状态同时供控制策略和电机驱动器使用。依据 <a href="https://arxiv.org/html/2508.08241v4#S3">BeyondMimic</a> 的观察和动作空间绘制。</small>
+</figure>
+<style>
+.zero-flow ol{margin:13px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.zero-flow li{position:relative;padding:11px 12px;background:var(--theme);border:1px solid var(--border);border-radius:8px}
+.zero-flow li:not(:last-child)::after{content:"→";position:absolute;right:-16px;top:50%;transform:translateY(-50%);color:var(--secondary)}
+.zero-flow li span{display:block;margin-top:3px}
+@media(max-width:510px){
+ .zero-flow ol{grid-template-columns:1fr;gap:19px}
+ .zero-flow li:not(:last-child)::after{content:"↓";right:auto;top:auto;bottom:-23px;left:17px;transform:none}
+}
+</style>
