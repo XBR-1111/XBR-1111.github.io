@@ -1,0 +1,36 @@
+<figure class="dagger-opening">
+  <ol>
+    <li><canvas width="240" height="158" data-scene="demo" role="img" aria-label="专家在中心线上向下移动"></canvas><strong>专家示范</strong><span>对准后下探</span></li>
+    <li><canvas width="240" height="158" data-scene="student" role="img" aria-label="当前策略偏右两厘米仍继续下探"></canvas><strong>策略跑偏</strong><span>偏右两厘米</span></li>
+    <li><canvas width="240" height="158" data-scene="correction" role="img" aria-label="从偏离的位置开始，专家标注先向左纠偏"></canvas><strong>专家标注</strong><span>从偏离处纠正</span></li>
+  </ol>
+  <figcaption>从正面看夹爪和杯口。虚线标出杯子中心，箭头表示下一步动作。</figcaption>
+</figure>
+<style>
+.dagger-opening{margin:16px 0 21px;font:15px/1.5 system-ui,sans-serif}
+.dagger-opening ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.dagger-opening li{background:var(--entry);border:1px solid var(--border);border-radius:9px;overflow:hidden;text-align:center;padding-bottom:7px}
+.dagger-opening strong,.dagger-opening span{display:block}
+.dagger-opening span,.dagger-opening figcaption{font-size:13px;color:var(--secondary)}
+.dagger-opening figcaption{margin-top:8px}
+.dagger-opening canvas{width:100%;height:auto;display:block}
+@media(max-width:460px){
+  .dagger-opening li{font-size:13px}
+  .dagger-opening span,.dagger-opening figcaption{font-size:12px}
+}
+.post-single:has(.dagger-opening) .post-description{display:none}
+.post-content .dagger-opening{margin:15px 0 20px}
+.post-content .dagger-opening ol{padding:0;margin:0}
+.post-content .dagger-opening li{margin:0;line-height:1.42}
+.post-content .dagger-opening figcaption{margin:8px 0 0;text-align:left;line-height:1.45}
+@media(max-width:620px){
+  .post-single:has(.dagger-opening) .post-header{margin:7px 0 13px}
+  .post-single:has(.dagger-opening) .post-title{font-size:clamp(26px,5.8vw,34px);line-height:1.25}
+  .post-content:has(.dagger-opening)>p:first-child{line-height:1.65;margin-bottom:14px}
+  .post-content .dagger-opening li{font-size:13px}
+}
+@media(max-width:360px){
+  .post-content:has(.dagger-opening)>p:first-child{font-size:16px;line-height:1.55;margin-bottom:10px}
+  .post-content .dagger-opening{margin-top:11px}
+}
+</style>

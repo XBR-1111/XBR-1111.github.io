@@ -1,0 +1,143 @@
+<figure class="dagger-experiment">
+  <canvas width="500" height="238" role="img" aria-label="示意夹爪的当前偏移及采集状态的横轴"></canvas>
+  <label>夹爪横向偏移 <output></output>
+    <input type="range" min="-3" max="3" step="0.5" value="2">
+  </label>
+  <p class="dagger-label" aria-live="polite"></p>
+  <button type="button" data-add>采集这条样本</button>
+  <button type="button" data-reset>清除追加样本</button>
+  <p class="dagger-count" aria-live="polite"></p>
+  <figcaption>蓝点代表已有的中线示范，绿点是你追加的状态。相同横向位置的样本在图上重合。</figcaption>
+</figure>
+<style>
+.dagger-experiment{background:var(--entry);border:1px solid var(--border);border-radius:12px;margin:24px 0;padding:clamp(12px,3vw,22px);font:15px/1.6 system-ui,sans-serif}
+.dagger-experiment canvas{display:block;width:100%;max-width:540px;height:auto;margin:0 auto 12px;border-radius:8px}
+.dagger-experiment label{display:block;font-weight:650}
+.dagger-experiment output{float:right;font-variant-numeric:tabular-nums}
+.dagger-experiment input{display:block;width:100%;min-height:28px;accent-color:#238b7b}
+.dagger-experiment button{font:inherit;padding:7px 11px;border-radius:7px;cursor:pointer;margin:2px 6px 4px 0;color:var(--primary);background:var(--theme);border:1px solid var(--border)}
+.dagger-experiment [data-add]{background:#14675b;border-color:#14675b;color:white}
+.dagger-experiment button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.dagger-experiment p{margin:9px 0}
+.dagger-experiment figcaption{font-size:13px;color:var(--secondary)}
+</style>
+<script>
+(() => {
+  const colors = {
+    paper: '#e9f1f0', ink: '#203c46', pale: '#d2e8e5',
+    blue: '#4264a0', green: '#177964', orange: '#b6572d', grid: '#98b5b2'
+  };
+
+  function setup(canvas, width, height) {
+    const pixelRatio = Math.max(2, window.devicePixelRatio || 1);
+    canvas.width = width * pixelRatio;
+    canvas.height = height * pixelRatio;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(pixelRatio, pixelRatio);
+    ctx.fillStyle = colors.paper;
+    ctx.fillRect(0, 0, width, height);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    return ctx;
+  }
+
+  function line(ctx, points, color, width = 2, dash = []) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.setLineDash(dash);
+    ctx.beginPath();
+    points.forEach(([x, y], i) => i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y));
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function arrow(ctx, start, end, color) {
+    const angle = Math.atan2(end[1] - start[1], end[0] - start[0]);
+    const left = [end[0] - 10 * Math.cos(angle - .55), end[1] - 10 * Math.sin(angle - .55)];
+    const right = [end[0] - 10 * Math.cos(angle + .55), end[1] - 10 * Math.sin(angle + .55)];
+    line(ctx, [start, end], color, 4);
+    line(ctx, [left, end, right], color, 4);
+  }
+
+  function drawScene(ctx, center, claw, actionColor, displacement) {
+    line(ctx, [[center, 10], [center, 139]], colors.grid, 1.5, [4, 5]);
+    line(ctx, [[center - 48, 140], [center + 58, 140]], colors.grid, 1.5);
+    const left = center - 25;
+    const right = center + 25;
+    ctx.fillStyle = colors.pale;
+    ctx.fillRect(left, 99, right - left, 39);
+    line(ctx, [[left, 98], [left + 4, 137], [right - 4, 137], [right, 98]], colors.ink, 2.6);
+    line(ctx, [[left - 4, 98], [right + 4, 98]], colors.ink, 2.6);
+    line(ctx, [[right, 104], [right + 13, 106], [right + 13, 121], [right - 1, 126]], colors.ink, 2);
+    ctx.fillStyle = colors.ink;
+    ctx.fillRect(claw - 20, 32, 40, 11);
+    line(ctx, [[claw - 16, 41], [claw - 16, 57], [claw - 9, 57]], colors.ink, 4);
+    line(ctx, [[claw + 16, 41], [claw + 16, 57], [claw + 9, 57]], colors.ink, 4);
+    if (displacement === 0) {
+      arrow(ctx, [claw, 65], [claw, 86], actionColor);
+    } else {
+      arrow(ctx, [claw, 75], [claw + displacement, 75], actionColor);
+    }
+  }
+
+  for (const canvas of document.querySelectorAll('.dagger-opening canvas')) {
+    const scene = canvas.dataset.scene;
+    const ctx = setup(canvas, 240, 158);
+    const claw = scene === 'demo' ? 98 : 149;
+    const color = scene === 'demo' ? colors.blue : scene === 'student' ? colors.orange : colors.green;
+    drawScene(ctx, 98, claw, color, scene === 'correction' ? -27 : 0);
+  }
+
+  const lab = document.querySelector('.dagger-experiment');
+  const canvas = lab.querySelector('canvas');
+  const slider = lab.querySelector('input');
+  const points = [];
+  const toPixels = value => 250 + value * 45;
+  const signed = value => (value > 0 ? '+' : '') + value.toFixed(1);
+  const correction = x => x === 0 ? 0 : -Math.sign(x) * Math.min(Math.abs(x), 1);
+
+  function dot(ctx, x, y, color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(x, y, 5, 0, 2 * Math.PI);
+    ctx.fill();
+  }
+
+  function render() {
+    const x = Number(slider.value);
+    const dx = correction(x);
+    const ctx = setup(canvas, 500, 238);
+    drawScene(ctx, 250, toPixels(x), colors.green, dx * 45);
+    line(ctx, [[70, 192], [430, 192]], colors.ink, 1.4);
+    ctx.textAlign = 'center';
+    ctx.font = '15px system-ui';
+    for (let tick = -3; tick <= 3; tick++) {
+      const pixel = toPixels(tick);
+      line(ctx, [[pixel, 188], [pixel, 197]], colors.ink, 1.5);
+      ctx.fillStyle = colors.ink;
+      ctx.fillText(String(tick), pixel, 215);
+    }
+    ctx.fillText('x (cm)', 452, 215);
+    dot(ctx, toPixels(0), 180, colors.blue);
+    for (const sample of points) dot(ctx, toPixels(sample), 166, colors.green);
+    line(ctx, [[toPixels(x), 172], [toPixels(x), 199]], colors.orange, 1.2, [2, 3]);
+    lab.querySelector('output').textContent = signed(x) + ' cm';
+    lab.querySelector('.dagger-label').textContent = '专家标签　横移 ' + signed(dx) + ' cm，高度变化 ' + (x === 0 ? '−1.0' : '0.0') + ' cm。';
+    const last = points.at(-1);
+    lab.querySelector('.dagger-count').textContent = '已追加 ' + points.length + ' 条。' +
+      (last === undefined ? '' : '最近一条来自 ' + signed(last) + ' cm 处。');
+  }
+
+  slider.addEventListener('input', render);
+  lab.querySelector('[data-add]').addEventListener('click', () => {
+    points.push(Number(slider.value));
+    render();
+  });
+  lab.querySelector('[data-reset]').addEventListener('click', () => {
+    points.length = 0;
+    render();
+  });
+  render();
+})();
+</script>

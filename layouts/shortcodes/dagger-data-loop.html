@@ -1,0 +1,141 @@
+<div class="dagger-loop-component">
+<figure class="dagger-data-loop">
+  <figcaption><strong>单场景的采集、训练与评测循环</strong></figcaption>
+  <div class="dagger-loop-baseline">
+    <span>第 0 轮</span>
+    <b>采专家示范 → 训练初版策略 → 测初始独立成功率</b>
+  </div>
+  <div class="dagger-loop-player" hidden>
+    <div class="dagger-loop-rail" role="group" aria-label="按阶段查看采集流程">
+      <span class="dagger-loop-track" aria-hidden="true"></span>
+      <span class="dagger-loop-progress" aria-hidden="true"></span>
+      <span class="dagger-loop-marker" aria-hidden="true"></span>
+      <button type="button" data-step="0"><span></span>采集</button>
+      <button type="button" data-step="1"><span></span>入库</button>
+      <button type="button" data-step="2"><span></span>训练</button>
+      <button type="button" data-step="3"><span></span>评测</button>
+      <button type="button" data-step="4"><span></span>补采</button>
+    </div>
+    <p class="dagger-loop-cue" aria-live="polite"></p>
+    <button class="dagger-loop-play" type="button">播放流程</button>
+  </div>
+  <ol>
+    <li data-cue="让当前策略先执行。偏离但还能恢复时，人工接手并录下纠正。">
+      <span class="dagger-loop-number" aria-hidden="true">1</span>
+      <div><b>让当前策略先跑</b><p>使用这轮的采集起点，记录策略版本和执行过程。</p>
+        <dl class="dagger-loop-fork">
+          <div><dt>动作顺利</dt><dd>让它做完，记完成结果。</dd></div>
+          <div><dt>偏离但可恢复</dt><dd>人接手一段，录观测和专家动作。</dd></div>
+          <div><dt>无法恢复或设备异常</dt><dd>中止并标原因，单独排查。</dd></div>
+        </dl>
+      </div>
+    </li>
+    <li data-cue="对齐观测和专家动作，把有效纠正片段追加到原训练集。">
+      <span class="dagger-loop-number" aria-hidden="true">2</span>
+      <div><b>筛选纠正片段，追加到训练集</b><p>检查观测和动作是否对得上、接管边界是否清楚。保留原专家示范。</p></div>
+    </li>
+    <li data-cue="用更新后的数据训练新版策略，记录模型和数据版本。">
+      <span class="dagger-loop-number" aria-hidden="true">3</span>
+      <div><b>训练下一版策略</b><p>关联模型版本、数据版本和本轮新增片段。</p></div>
+    </li>
+    <li data-cue="在留出的起点分别测试两版策略，统计独立成功率。">
+      <span class="dagger-loop-number" aria-hidden="true">4</span>
+      <div><b>用留出的起点测独立成功率</b><p>旧版和新版用同一组条件测试。人工接管的回合单独记录，独立成功计为零。</p></div>
+    </li>
+  </ol>
+  <div class="dagger-loop-return" data-cue="看新版还有哪些失败，选下一轮要补的状态，再回到采集。"><b>下一轮回到第 1 步</b><p>根据仍然频发的失败选补采位置。新版未通过验收时，保留已验证版本。</p></div>
+</figure>
+<style>
+.dagger-data-loop{background:var(--entry);border:1px solid var(--border);border-radius:12px;margin:23px 0;padding:clamp(12px,3vw,20px);font:15px/1.55 system-ui,sans-serif;--loop-accent:#147567;--loop-fill:#edf7f4}
+@media(prefers-color-scheme:dark){.dagger-data-loop{--loop-accent:#89d8c7;--loop-fill:#253c3a}}
+.dagger-data-loop figcaption{font-size:1.1em;text-align:left;margin-bottom:11px}
+.dagger-loop-baseline,.dagger-loop-return{background:var(--loop-fill);padding:9px 11px;border-radius:8px}
+.dagger-loop-baseline span{display:block;color:var(--loop-accent);font-size:.88em;font-weight:700}
+.dagger-data-loop ol{list-style:none;display:grid;gap:16px;margin:15px 0;padding:0}
+.dagger-data-loop li{position:relative;display:grid;grid-template-columns:27px minmax(0,1fr);align-items:start;gap:8px;padding:9px 11px;background:var(--theme);border:1px solid var(--border);border-radius:8px}
+.dagger-data-loop li:not(:last-child)::after{content:"↓";position:absolute;bottom:-20px;left:17px;color:var(--loop-accent);font-weight:750}
+.dagger-loop-number{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--loop-fill);color:var(--loop-accent);font-weight:750}
+.dagger-data-loop p{margin:3px 0 0}
+.dagger-loop-fork{display:grid;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr));margin:8px 0 0}
+.dagger-loop-fork div{background:var(--entry);border-radius:6px;padding:6px 7px}
+.dagger-loop-fork dt{font-weight:700}
+.dagger-loop-fork dd{margin:0;font-size:.9em}
+.dagger-loop-return b{color:var(--loop-accent)}
+@media(max-width:530px){.dagger-loop-fork{grid-template-columns:1fr}}
+
+.dagger-loop-player{margin:13px 0;padding:13px 11px;background:var(--theme);border:1px solid var(--border);border-radius:9px}
+.dagger-loop-rail{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));isolation:isolate;--loop-position:10%}
+.dagger-loop-track,.dagger-loop-progress{position:absolute;top:9px;left:10%;height:3px;border-radius:4px;z-index:-1;pointer-events:none}
+.dagger-loop-track{width:80%;background:var(--border)}
+.dagger-loop-progress{width:calc(var(--loop-position) - 10%);background:var(--loop-accent);transition:width .55s ease}
+.dagger-loop-marker{position:absolute;top:3px;left:var(--loop-position);width:15px;height:15px;background:var(--loop-accent);border:2px solid var(--theme);border-radius:50%;transform:translateX(-50%);transition:left .55s ease;pointer-events:none}
+.dagger-loop-rail button{background:transparent;border:0;color:var(--secondary);font:inherit;font-size:.88em;min-height:44px;cursor:pointer;padding:0 1px 3px}
+.dagger-loop-rail button>span{display:block;box-sizing:border-box;width:13px;height:13px;border:2px solid var(--border);border-radius:50%;background:var(--theme);margin:3px auto 3px}
+.dagger-loop-rail button[aria-pressed="true"]{color:var(--loop-accent);font-weight:750}
+.dagger-loop-rail button[aria-pressed="true"]>span{border-color:var(--loop-accent)}
+.dagger-loop-cue{min-height:3.1em}
+.dagger-loop-player .dagger-loop-play{font:inherit;background:var(--loop-fill);color:var(--loop-accent);font-weight:700;border:1px solid var(--loop-accent);border-radius:7px;padding:5px 12px;cursor:pointer;margin-top:7px}
+.dagger-loop-player button:focus-visible{outline:2px solid var(--loop-accent);outline-offset:3px}
+.dagger-data-loop [data-current="true"]{border-color:var(--loop-accent);box-shadow:inset 3px 0 var(--loop-accent)}
+@media(prefers-reduced-motion:reduce){.dagger-loop-progress,.dagger-loop-marker{transition:none}}
+</style>
+
+<script>
+(() => {
+  const diagram = document.currentScript.parentElement.querySelector('.dagger-data-loop');
+  const player = diagram.querySelector('.dagger-loop-player');
+  const rail = player.querySelector('.dagger-loop-rail');
+  const stages = [...diagram.querySelectorAll('[data-cue]')];
+  const stepButtons = [...rail.querySelectorAll('[data-step]')];
+  const playButton = player.querySelector('.dagger-loop-play');
+  const cue = player.querySelector('.dagger-loop-cue');
+  const stepDuration = 3300;
+  let step = 0;
+  let timer;
+  let paused = false;
+
+  function render() {
+    rail.style.setProperty('--loop-position', (10 + step * 20) + '%');
+    stepButtons.forEach((button, index) => {
+      button.setAttribute('aria-pressed', String(index === step));
+      stages[index].dataset.current = String(index === step);
+    });
+    cue.textContent = stages[step].dataset.cue;
+    playButton.textContent = timer !== undefined ? '暂停' :
+      step === stages.length - 1 ? '重播流程' : paused ? '继续播放' : '播放流程';
+  }
+
+  function halt() {
+    window.clearInterval(timer);
+    timer = undefined;
+  }
+
+  playButton.addEventListener('click', () => {
+    if (timer !== undefined) {
+      halt();
+      paused = true;
+      render();
+      return;
+    }
+    if (step === stages.length - 1) step = 0;
+    paused = false;
+    timer = window.setInterval(() => {
+      step++;
+      if (step === stages.length - 1) halt();
+      render();
+    }, stepDuration);
+    render();
+  });
+
+  stepButtons.forEach(button => button.addEventListener('click', () => {
+    halt();
+    paused = false;
+    step = Number(button.dataset.step);
+    render();
+  }));
+
+  player.hidden = false;
+  render();
+})();
+</script>
+</div>
