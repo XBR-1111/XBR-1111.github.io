@@ -44,7 +44,9 @@ tags = ['embodied-intelligence', 'vla', 'robot-control', 'inference']
 
 ## 直接拼接的轨迹跳变 {#naive-async}
 
-![RTC 论文图 2。黑色旧轨迹从障碍上方经过，普通异步采样的新块在红色轨迹上。](rtc-paper-figure-2.png)
+[![RTC 论文图 2。黑色旧轨迹从障碍上方经过，普通异步采样的新块在红色轨迹上。](rtc-paper-figure-2.png)](rtc-paper-figure-2.png)
+
+[查看原图](rtc-paper-figure-2.png)
 
 *论文图 2 展示了直接异步切换，以及对两块输出取加权平均的效果。黑色是实际执行到交接时刻的旧轨迹，红色是普通异步推理生成的新轨迹，棕色是时间集成的结果。* [论文原图 Figure 2，PDF 第 3 页](https://arxiv.org/pdf/2506.07339#page=3)
 
@@ -102,7 +104,9 @@ A_{\rm new}=\operatorname{Inpaint}(o,Y,W).
 
 延续旧动作靠的是**生成时的引导**。若先各自生成两条路径，再对同一时刻的位置取加权平均，那是图 2 棕线的 **Temporal Ensembling**。图里两条路径各自绕开障碍，平均位置却会穿过障碍。 [RTC 原论文，第 3 节](https://www.pi.website/download/real_time_chunking.pdf)
 
-![RTC 论文图 3。上方蓝线是引导权重，下方是按控制时间排列的动作槽位。权重先为 1，随后逐渐降到 0。](rtc-paper-figure-3.png)
+[![RTC 论文图 3。上方蓝线是引导权重，下方是按控制时间排列的动作槽位。权重先为 1，随后逐渐降到 0。](rtc-paper-figure-3.png)](rtc-paper-figure-3.png)
+
+[查看原图](rtc-paper-figure-3.png)
 
 *先找下方两个箭头。黑箭头是本轮推理开始，灰箭头是图示中下一轮推理开始。黑箭头右侧的前四格会在等待本轮结果期间由旧块执行，所以上面的蓝线保持为 1。再往右，\(a_4\) 到 \(a_{10}\) 共 7 格还有旧动作可参考，蓝线逐渐下降。\(a_{11}\) 到 \(a_{15}\) 共 5 格超出旧块覆盖范围，权重为零。黑箭头左边的 \(a_{-5}\) 到 \(a_{-1}\) 已经执行，属于旧块。* [论文原图 Figure 3，PDF 第 4 页](https://arxiv.org/pdf/2506.07339#page=4)
 

@@ -1,6 +1,7 @@
 <style>
 .zlab{--z:#08796e;--o:#b45015;--b:#4864ae;background:var(--entry);color:var(--primary);border:1px solid var(--border);padding:clamp(12px,3vw,23px);border-radius:14px;margin:26px auto;font:15px/1.65 system-ui,sans-serif;box-sizing:border-box}
-@media(prefers-color-scheme:dark){.zlab{--z:#5ad8c6;--o:#ffb274;--b:#99baff}}
+:root[data-theme="dark"] .zlab{--z:#5ad8c6;--o:#ffb274;--b:#99baff}
+@media(prefers-color-scheme:dark){:root:not([data-theme]) .zlab,:root[data-theme="auto"] .zlab{--z:#5ad8c6;--o:#ffb274;--b:#99baff}}
 .zlab svg{display:block;width:100%;margin:10px auto;overflow:visible;max-width:560px;font-size:13px;fill:currentColor}
 .zlab label{display:block;margin:8px 0}.zlab input[type=range]{width:100%;display:block;margin:7px 0;accent-color:var(--z);cursor:pointer}.zlab input{accent-color:var(--z)}.zlab b,.zlab strong{color:var(--z)}.zlab output{float:right;font-variant-numeric:tabular-nums}.zlab small{display:block;color:var(--secondary);margin:10px 0 0;font-size:13px}.zlab button{border:1px solid var(--border);background:var(--theme);color:inherit;font:inherit;padding:5px 10px;border-radius:7px;cursor:pointer;margin:4px 5px 4px 0}.zlab button[aria-pressed=true]{color:var(--theme);background:var(--z)}.zlab .zr{display:block;padding:10px 0 0;margin-top:12px;border-top:1px solid var(--border);font-variant-numeric:tabular-nums}.zlab .zo{color:var(--o)}.zlab .zb{color:var(--b)}.zlab g{font-variant-numeric:tabular-nums}
 </style>

@@ -30,17 +30,48 @@ function draw(rx,ry,rz,m,view){
   const len=Math.hypot(x,y,z),angle=2*Math.atan2(len,w);
   const rv=[x,y,z].map(v=>len>1e-12?v*angle/len:0);
   let g='';
+  const placedLabels = [];
+  const axisLabels = [];
   const axes=[[1,0,0],[0,1,0],[0,0,1]];
+
+  function positionAxisLabel([x, y]) {
+    const offsets = [[0, 0]];
+    for (const distance of [14, 22, 32, 44]) {
+      for (const [dx, dy] of [[1,0],[-1,0],[0,-1],[0,1],[1,1],[-1,1],[1,-1],[-1,-1]]) {
+        offsets.push([dx * distance, dy * distance]);
+      }
+    }
+    const clamp = (value, lo, hi) => Math.max(lo, Math.min(hi, value));
+    for (const [dx, dy] of offsets) {
+      const tx = clamp(x + dx, 9, 281);
+      const ty = clamp(y + dy, 13, 266);
+      if (placedLabels.every(([px, py]) => Math.abs(tx - px) >= 14 || Math.abs(ty - py) >= 16)) {
+        placedLabels.push([tx, ty]);
+        return [tx, ty];
+      }
+    }
+    return [x, y];
+  }
   for(const local of [false,true])axes.forEach((a,i)=>{
     const dir=local?rotate(a):a, color=[warm,ink,sky][i],size=local?78:111;
     const pt=n=>screen(dir.map(t=>t*n));
     const end=pt(size),name=pt(size+12);
     if(Math.hypot(end[0]-145,end[1]-140)<1)return;
-    g+=line(pt(0),end,color,local?2.8:1)+labelAt(name[0],name[1]+4,(local?'xyz':'XYZ')[i],color);
+    g+=line(pt(0),end,color,local?2.8:1);
+    const [tx, ty] = positionAxisLabel([name[0], name[1] + 4]);
+    axisLabels.push({original: [name[0], name[1] + 4], point: [tx, ty], color, text: (local?'xyz':'XYZ')[i]});
   });
   // Orthographic projection of a gripper opening along local y, approaching along z.
   for(const [a,b] of [[[0,0,-34],[0,0,0]],[[0,-23,0],[0,23,0]],[[0,23,0],[0,23,43]],[[0,-23,0],[0,-23,43]]]){
     g+=line(screen(rotate(a)),screen(rotate(b)),'currentColor',7);
+  }
+  for (const { original, point, color, text } of axisLabels) {
+    const [tx, ty] = point;
+    if (Math.hypot(tx - original[0], ty - original[1]) > 7) {
+      const [ox, oy] = original;
+      g += line([ox, oy - 4], [tx, ty - 4], color, 0.8);
+    }
+    g += labelAt(tx, ty, text, color);
   }
   const wrap=((rz+540)%360)-180;
   plot.innerHTML='<div class="pair"><div>'+svg(290,280,g)+'<small>细线为基座正轴，粗彩线为夹爪正轴。沿视线的轴不画出。U 形线表示夹爪。</small></div><div class="num">矩阵 R（按行显示）\n'+R.map(vec).join('\n')+'\n\n四元数 w, x, y, z\n'+vec(q)+'\n\n旋转向量（rad）\n'+vec(rv)+'\n\n6D（前两列依次展开）\n'+[0,1].map(i=>vec(R.map(row=>row[i]))).join('\n')+'</div></div>';

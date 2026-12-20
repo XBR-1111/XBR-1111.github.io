@@ -108,7 +108,9 @@ print(target.shape, valid.sum(axis=1))  # (2, 14) [ 7 14]
 
 OpenWAM 的做法是先规定每一段数字的用途。下图里，左臂和右臂各占 34 维，每侧再分成末端位置与旋转 9 维、夹爪 1 维和灵巧手 24 维，另留 12 维。合计 80 维。图中的分配能告诉你左夹爪应该写在哪里。要把 ALOHA 的关节目标写进末端那 9 维，仍要完成上面的运动学计算。
 
-![OpenWAM 的 80 维动作空间。左右臂各 34 维，另预留 12 维。](/images/openwam-action-space.png)
+[![OpenWAM 的 80 维动作空间。左右臂各 34 维，另预留 12 维。](/images/openwam-action-space.png)](/images/openwam-action-space.png)
+
+[查看原图](/images/openwam-action-space.png)
 
 图源为 [OpenWAM 论文中的 Action Space 子图](https://arxiv.org/abs/2609.07398)。本文的批处理示例使用分开的输出层，未复现论文训练流程。
 
