@@ -1,9 +1,9 @@
 <div class="dagger-loop-component">
-<figure class="dagger-data-loop">
+<figure class="dagger-data-loop" id="dagger-loop">
   <figcaption><strong>单场景的采集、训练与评测循环</strong></figcaption>
   <div class="dagger-loop-baseline">
     <span>第 0 轮</span>
-    <b>采专家示范 → 训练初版策略 → 测初始独立成功率</b>
+    <b>专家示范 → 训练初版 → 测独立成功率</b>
   </div>
   <div class="dagger-loop-player" hidden>
     <div class="dagger-loop-rail" role="group" aria-label="按阶段查看采集流程">
@@ -16,59 +16,58 @@
       <button type="button" data-step="3"><span></span>评测</button>
       <button type="button" data-step="4"><span></span>补采</button>
     </div>
-    <p class="dagger-loop-cue" aria-live="polite"></p>
+    <span class="dagger-loop-cue" role="status"></span>
     <button class="dagger-loop-play" type="button">播放流程</button>
   </div>
   <ol>
     <li data-cue="让当前策略先执行。偏离但还能恢复时，人工接手并录下纠正。">
       <span class="dagger-loop-number" aria-hidden="true">1</span>
-      <div><b>让当前策略先跑</b><p>使用这轮的采集起点，记录策略版本和执行过程。</p>
-        <dl class="dagger-loop-fork">
-          <div><dt>动作顺利</dt><dd>让它做完，记完成结果。</dd></div>
-          <div><dt>偏离但可恢复</dt><dd>人接手一段，录观测和专家动作。</dd></div>
-          <div><dt>无法恢复或设备异常</dt><dd>中止并标原因，单独排查。</dd></div>
-        </dl>
-      </div>
+      <b>运行当前策略</b><span>记录采集起点、策略版本和执行过程。</span>
+      <dl class="dagger-loop-fork">
+        <div><dt>顺利执行</dt><dd>让策略执行完，记录结果。</dd></div>
+        <div><dt>偏离但可恢复</dt><dd>接管并记录观测与专家动作。</dd></div>
+        <div><dt>无法恢复或设备异常</dt><dd>中止，记录原因并单独排查。</dd></div>
+      </dl>
+      <svg class="dagger-loop-arrow" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M8 2v12m-5-5 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </li>
     <li data-cue="对齐观测和专家动作，把有效纠正片段追加到原训练集。">
       <span class="dagger-loop-number" aria-hidden="true">2</span>
-      <div><b>筛选纠正片段，追加到训练集</b><p>检查观测和动作是否对得上、接管边界是否清楚。保留原专家示范。</p></div>
+      <b>筛选纠正片段</b><span>核对接管时段，对齐观测与动作后入库。</span>
+      <svg class="dagger-loop-arrow" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M8 2v12m-5-5 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </li>
     <li data-cue="用更新后的数据训练新版策略，记录模型和数据版本。">
       <span class="dagger-loop-number" aria-hidden="true">3</span>
-      <div><b>训练下一版策略</b><p>关联模型版本、数据版本和本轮新增片段。</p></div>
+      <b>训练新版策略</b><span>合并数据训练，记录模型和数据版本。</span>
+      <svg class="dagger-loop-arrow" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M8 2v12m-5-5 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </li>
     <li data-cue="在留出的起点分别测试两版策略，统计独立成功率。">
       <span class="dagger-loop-number" aria-hidden="true">4</span>
-      <div><b>用留出的起点测独立成功率</b><p>旧版和新版用同一组条件测试。人工接管的回合单独记录，独立成功计为零。</p></div>
+      <b>测独立成功率</b><span>新旧策略用同一组留出起点。接管回合单独记录，按失败计。</span>
     </li>
   </ol>
-  <div class="dagger-loop-return" data-cue="看新版还有哪些失败，选下一轮要补的状态，再回到采集。"><b>下一轮回到第 1 步</b><p>根据仍然频发的失败选补采位置。新版未通过验收时，保留已验证版本。</p></div>
+  <div class="dagger-loop-return" data-cue="看新版还有哪些失败，选下一轮要补的状态，再回到采集。"><b>回到第 1 步</b><span>根据常见失败选补采起点。新版未通过验收时沿用旧版。</span></div>
 </figure>
 <style>
-.dagger-data-loop{background:var(--entry);border:1px solid var(--border);border-radius:12px;margin:23px 0;padding:clamp(12px,3vw,20px);font:15px/1.55 system-ui,sans-serif;--loop-accent:#147567;--loop-fill:#edf7f4}
+.dagger-data-loop{background:var(--entry);border:1px solid var(--border);border-radius:12px;margin:23px 0;padding:12px 14px;scroll-margin-block:10px;font:15px/1.45 system-ui,sans-serif;--loop-accent:#147567;--loop-fill:#edf7f4}
 :root[data-theme="dark"] .dagger-data-loop{--loop-accent:#89d8c7;--loop-fill:#253c3a}
 @media(prefers-color-scheme:dark){:root:not([data-theme]) .dagger-data-loop,:root[data-theme="auto"] .dagger-data-loop{--loop-accent:#89d8c7;--loop-fill:#253c3a}}
-.dagger-data-loop figcaption{font-size:1.1em;text-align:left;margin-bottom:11px}
-.dagger-loop-baseline,.dagger-loop-return{background:var(--loop-fill);padding:9px 11px;border-radius:8px}
-.dagger-loop-baseline span{display:block;color:var(--loop-accent);font-size:.88em;font-weight:700}
-.dagger-data-loop ol{list-style:none;display:grid;gap:16px;margin:15px 0;padding:0}
-.dagger-data-loop li{position:relative;display:grid;grid-template-columns:27px minmax(0,1fr);align-items:start;gap:8px;padding:9px 11px;background:var(--theme);border:1px solid var(--border);border-radius:8px}
-.dagger-data-loop li:not(:last-child)::after{content:"↓";position:absolute;bottom:-20px;left:17px;color:var(--loop-accent);font-weight:750}
+/* Keep the whole cycle visible alongside its playback controls. */
+.dagger-loop-component .dagger-data-loop>figcaption{font-size:1.1em;text-align:left;margin:0 0 8px}
+.dagger-loop-baseline,.dagger-loop-return{display:flex;align-items:baseline;gap:12px;background:var(--loop-fill);padding:8px 11px;border-radius:8px}
+.dagger-loop-baseline span,.dagger-loop-return b{color:var(--loop-accent);font-weight:700;flex:none}
+.dagger-loop-component .dagger-data-loop>ol{--step-gap:24px;list-style:none;display:grid;gap:var(--step-gap);margin:10px 0;padding:0}
+.dagger-loop-component .dagger-data-loop>ol>li{position:relative;display:grid;grid-template-columns:24px 7em minmax(0,1fr);align-items:center;gap:8px 10px;line-height:1.45;margin:0;padding:7px 10px;background:var(--theme);border:1px solid var(--border);border-radius:8px}
+.dagger-data-loop .dagger-loop-arrow{position:absolute;left:50%;top:calc(100% + 1px + var(--step-gap)/2);transform:translate(-50%,-50%);color:var(--loop-accent);pointer-events:none}
 .dagger-loop-number{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--loop-fill);color:var(--loop-accent);font-weight:750}
-.dagger-data-loop p{margin:3px 0 0}
-/* PaperMod renders ordinary description lists in a 25/75 split.
-   Each decision card has its own full-width title and description. */
-.dagger-data-loop .dagger-loop-fork{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr));margin:9px 0 0}
-.dagger-data-loop .dagger-loop-fork>div{min-width:0;background:var(--entry);border:1px solid var(--border);border-radius:6px;padding:8px}
-.dagger-data-loop .dagger-loop-fork>div>dt,.dagger-data-loop .dagger-loop-fork>div>dd{display:block;width:auto;margin:0;padding:0;line-height:1.5}
+.dagger-data-loop li>.dagger-loop-fork{grid-column:1/-1;display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;padding:0}
+.dagger-data-loop .dagger-loop-fork>div{min-width:0;background:var(--entry);border:1px solid var(--border);border-radius:6px;padding:6px 8px}
+/* Override PaperMod's 25/75 description-list split within each outcome. */
+.dagger-data-loop .dagger-loop-fork>div>dt,.dagger-data-loop .dagger-loop-fork>div>dd{display:block;width:auto;margin:0;padding:0;line-height:1.45}
 .dagger-data-loop .dagger-loop-fork>div>dt{font-weight:700}
-.dagger-data-loop .dagger-loop-fork>div>dd{margin-top:2px;font-size:.9em}
-.dagger-loop-return b{color:var(--loop-accent)}
-@media(max-width:600px){.dagger-data-loop .dagger-loop-fork{grid-template-columns:1fr}}
-
-.dagger-loop-player{margin:13px 0;padding:13px 11px;background:var(--theme);border:1px solid var(--border);border-radius:9px}
-.dagger-loop-rail{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));isolation:isolate;--loop-position:10%}
+.dagger-data-loop .dagger-loop-fork>div>dd{margin-top:2px;font-size:14px}
+.dagger-loop-player:not([hidden]){display:flex;align-items:center;gap:10px;margin-top:8px}
+.dagger-loop-cue{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.dagger-loop-rail{flex:1;position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));isolation:isolate;--loop-position:10%}
 .dagger-loop-track,.dagger-loop-progress{position:absolute;top:9px;left:10%;height:3px;border-radius:4px;z-index:-1;pointer-events:none}
 .dagger-loop-track{width:80%;background:var(--border)}
 .dagger-loop-progress{width:calc(var(--loop-position) - 10%);background:var(--loop-accent);transition:width .55s ease}
@@ -77,10 +76,37 @@
 .dagger-loop-rail button>span{display:block;box-sizing:border-box;width:13px;height:13px;border:2px solid var(--border);border-radius:50%;background:var(--theme);margin:3px auto 3px}
 .dagger-loop-rail button[aria-pressed="true"]{color:var(--loop-accent);font-weight:750}
 .dagger-loop-rail button[aria-pressed="true"]>span{border-color:var(--loop-accent)}
-.dagger-loop-cue{min-height:3.1em}
-.dagger-loop-player .dagger-loop-play{font:inherit;background:var(--loop-fill);color:var(--loop-accent);font-weight:700;border:1px solid var(--loop-accent);border-radius:7px;padding:5px 12px;cursor:pointer;margin-top:7px}
+.dagger-loop-player .dagger-loop-play{font:inherit;background:var(--loop-fill);color:var(--loop-accent);font-weight:700;border:1px solid var(--loop-accent);border-radius:7px;padding:5px 8px;cursor:pointer;min-height:40px;width:6em}
 .dagger-loop-player button:focus-visible{outline:2px solid var(--loop-accent);outline-offset:3px}
 .dagger-data-loop [data-current="true"]{border-color:var(--loop-accent);box-shadow:inset 3px 0 var(--loop-accent)}
+@media(max-width:700px){
+  .dagger-data-loop{padding:10px;font-size:14px}
+  .dagger-loop-component .dagger-data-loop>ol>li{grid-template-columns:24px 6.2em minmax(0,1fr);gap:5px 7px;padding:6px 8px}
+  .dagger-data-loop li>.dagger-loop-fork{gap:5px}
+  .dagger-data-loop .dagger-loop-fork>div{padding:5px}
+  .dagger-loop-baseline,.dagger-loop-return{gap:8px;padding:6px 8px}
+}
+@media(min-width:601px) and (max-height:620px){
+  .dagger-loop-component .dagger-data-loop>ol{--step-gap:22px;margin:7px 0}
+  .dagger-loop-component .dagger-data-loop>ol>li{padding-block:5px}
+  .dagger-loop-player:not([hidden]){margin-top:5px}
+  .dagger-loop-baseline,.dagger-loop-return{padding-block:6px}
+}
+@media(max-width:600px){
+  .dagger-loop-component .dagger-data-loop>ol>li{grid-template-columns:24px minmax(0,1fr)}
+  .dagger-data-loop li>b+span{grid-column:1/-1}
+  .dagger-loop-baseline b{text-wrap:balance}
+  .dagger-loop-return span{text-wrap:pretty}
+  .dagger-data-loop li>.dagger-loop-fork{grid-template-columns:1fr}
+  .dagger-loop-component .dagger-data-loop>ol{--step-gap:22px}
+  .dagger-data-loop .dagger-loop-fork>div>dd{margin:0}
+  .dagger-loop-player:not([hidden]){gap:4px}
+  .dagger-loop-player .dagger-loop-play{min-height:44px;font-size:13px;width:5.3em;padding:4px}
+}
+/* The floating back-to-top link would cover the last column on narrow screens. */
+@media(max-width:865px){
+  body:has(.dagger-data-loop.in-view) #top-link:not(:focus){visibility:hidden;opacity:0}
+}
 @media(prefers-reduced-motion:reduce){.dagger-loop-progress,.dagger-loop-marker{transition:none}}
 </style>
 
@@ -138,6 +164,11 @@
     render();
   }));
 
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      diagram.classList.toggle('in-view', entry.isIntersecting);
+    }).observe(diagram);
+  }
   player.hidden = false;
   render();
 })();

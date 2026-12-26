@@ -29,6 +29,13 @@
   .post-content:has(.dagger-opening)>p:first-child{line-height:1.65;margin-bottom:14px}
   .post-content .dagger-opening li{font-size:13px}
 }
+@media(min-width:621px) and (max-height:620px){
+  .post-single:has(.dagger-opening) .post-header{margin:6px 0 10px}
+  .post-single:has(.dagger-opening) .post-title{font-size:clamp(26px,4vw,30px);line-height:1.25}
+  .post-content:has(.dagger-opening)>p:first-child{line-height:1.6;margin-bottom:10px}
+  .post-content .dagger-opening{margin-top:10px}
+  .post-content .dagger-opening canvas{max-width:174px;margin-inline:auto}
+}
 @media(max-width:360px){
   .post-content:has(.dagger-opening)>p:first-child{font-size:16px;line-height:1.55;margin-bottom:10px}
   .post-content .dagger-opening{margin-top:11px}
