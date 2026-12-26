@@ -1,0 +1,345 @@
+{{- $mode := .Get 0 -}}
+{{- $names := dict "columns" "雅可比矩阵 · 单独转一个关节" "newton" "数值 IK · 逐步修正位置" "fk" "正运动学 · 转动肩和肘" "ik" "位置逆解 · 移动杯心" "choose" "约束筛选 · 哪组关节角可用？" "path" "关节插值 · 从 A 切到 B" "solve" "数值逆解 · 改变初始姿势" -}}
+<figure class="kin" id="lab-{{ $mode }}" data-kind="{{ $mode }}">
+<figcaption><strong>{{ index $names $mode }}</strong><small>俯视 · 长度单位 cm</small></figcaption>
+<div class="k-body">
+<div class="k-plot">
+<svg viewBox="0 0 330 330" role="img" aria-labelledby="kin-{{ $mode }}-title kin-{{ $mode }}-desc">
+<title id="kin-{{ $mode }}-title">{{ index $names $mode }}</title>
+<desc id="kin-{{ $mode }}-desc">固定肩关节为原点，横轴向右，纵轴向上。</desc>
+<g class="k-scene"></g>
+</svg>
+</div>
+<div class="k-controls">
+{{ if eq $mode "fk" }}
+<div class="k-row"><button data-fk="0,90">解 A</button><button data-fk="67.380135,-90">解 B</button><button data-fk="0,0">伸直</button></div>
+<label>肩角 q₁ <output></output><input aria-label="肩角" type="range" min="-180" max="180" value="0" step="0.01"></label>
+<label>肘角 q₂ <output></output><input aria-label="肘角" type="range" min="-180" max="180" value="90" step="0.01"></label>
+<span class="k-hint">虚线标出工具中心到两条坐标轴的投影。</span>
+{{ else if eq $mode "ik" }}
+<div class="k-row"><button data-xy="30,20">原位</button><button data-xy="40,30">最远</button><button data-xy="6,8">最近</button><button data-xy="45,35">够不到</button></div>
+<label>杯心 x <output></output><input aria-label="杯心横坐标" type="range" min="0" max="55" value="30" step="1"></label>
+<label>杯心 y <output></output><input aria-label="杯心纵坐标" type="range" min="0" max="55" value="20" step="1"></label>
+<span class="k-hint">拖动橙色杯心或滑块。两条虚线圆弧分别以肩、杯心为圆心。位置限制在第一象限及坐标轴上。</span>
+{{ else if eq $mode "choose" }}
+<div class="k-switches">
+<label class="k-option"><input type="checkbox" value="pole">加入立柱</label>
+<label class="k-option"><input type="checkbox" value="limit">肘角 ≥ −80°</label>
+<label class="k-option"><input type="checkbox" value="yaw">朝向 −22.62° ± 1°</label>
+<button class="k-reset">清除条件</button>
+</div>
+<span class="k-hint">从 (55°, −90°) 出发。实线为 A，虚线为 B。红色标出不合格的候选。</span>
+{{ else if eq $mode "path" }}
+<div class="k-row"><button data-t="0">A 起点</button><button data-t="50">中点</button><button data-t="100">B 终点</button></div>
+<label>两轴插值进度 <output></output><input aria-label="插值进度" type="range" min="0" max="100" value="50" step="1"></label>
+<label class="k-option"><input type="checkbox" value="pole" checked>在途中放一根立柱</label>
+<span class="k-hint">P 是工具中心，蓝色虚线是它的整条路径。橙圈是固定的杯心，红色表示碰撞。</span>
+{{ else if eq $mode "columns" }}
+<div class="k-row"><button data-joint="0" aria-pressed="true">只转肩</button><button data-joint="1" aria-pressed="false">只转肘</button></div>
+<label>逆时针转角 <output></output><input type="range" min="0" max="0.5" value="0.35" step="0.01" aria-label="单关节转角"></label>
+<span class="k-hint">蓝箭头沿起点的切线，表示线性预测。绿点沿圆弧移动，表示 FK 算出的实际落点。橙圈标出转轴。</span>
+{{ else if eq $mode "newton" }}
+<div class="k-row"><button data-shift="1" aria-pressed="true">右移 1 cm</button><button data-shift="5" aria-pressed="false">5 cm</button><button data-shift="10" aria-pressed="false">10 cm</button></div>
+<div class="k-row"><button data-correct class="k-go">修正一步</button><button data-rewind>重来</button></div>
+<span class="k-hint">左下看本步轨迹，右下单独放大误差。箭头从绿点指向橙色目标。两图各自缩放，方向不变。</span>
+{{ else if eq $mode "solve" }}
+<div class="k-row"><button data-start="0">完全伸直</button><button data-start="5">肘角 +5°</button><button data-start="-5">肘角 −5°</button></div>
+<div class="k-row"><button data-run="1">走一步</button><button data-run="30" class="k-go">最多走 30 步</button></div>
+<span class="k-hint">初始肩角为 0°。橙圈固定在 (45, 0)，蓝色小点是每次迭代的工具中心。切换初始姿势即可重试。</span>
+{{ end }}
+<div role="status" class="k-report" aria-live="polite">加载计算中…</div>
+</div>
+</div>
+<noscript>交互实验需要启用 JavaScript。下文保留了关键计算结果。</noscript>
+</figure>
+{{ if eq $mode "solve" }}
+<script>
+(() => {
+  'use strict';
+  const pi=Math.PI, rad=pi/180, A=[0,pi/2], B=[2*Math.atan2(20,30),-pi/2];
+  const green='var(--ka)', blue='var(--kb)', amber='var(--kc)', red='var(--kr)', ink='var(--primary)', bg='var(--theme)';
+  const fmt=(n,k=2)=>Number(n.toFixed(k)).toString();
+  const pair=(p,k=2)=>'('+p.map(x=>fmt(x,k)).join(', ')+')';
+  const angles=q=>q.map(x=>fmt(x/rad)+'°').join('，');
+  const dist=(p,g)=>Math.hypot(p[0]-g[0],p[1]-g[1]);
+  const fk=([a,b])=>{
+    const e=[30*Math.cos(a),30*Math.sin(a)];
+    return [[0,0],e,[e[0]+20*Math.cos(a+b),e[1]+20*Math.sin(a+b)]];
+  };
+  function ik([x,y]){
+    let c=(x*x+y*y-1300)/1200;
+    if(Math.abs(c)>1+1e-10)return [];
+    c=Math.min(1,Math.max(-1,c));
+    let b=Math.acos(c);
+    return (Math.abs(c)===1?[b]:[b,-b]).map(j=>[Math.atan2(y,x)-Math.atan2(20*Math.sin(j),30+20*Math.cos(j)),j]);
+  }
+  const interp=t=>A.map((v,i)=>v+(B[i]-v)*t);
+  function clearance(q,g){
+    const p=fk(q);
+    return Math.min(...[0,1].map(i=>{
+      let [x,y]=p[i],u=p[i+1][0]-x,v=p[i+1][1]-y;
+      let t=Math.min(1,Math.max(0,((g[0]-x)*u+(g[1]-y)*v)/(u*u+v*v)));
+      return dist([x+t*u,y+t*v],g);
+    })) - 4.5;
+  }
+  function update(q){
+    // Δq = Jᵀ(JJᵀ + λ²I)⁻¹ e, λ = 2 cm/rad.
+    const [,el,[x,y]]=fk(q), a=-y,b=el[1]-y,c=x,d=x-el[0];
+    const m=a*a+b*b+4,n=a*c+b*d,h=c*c+d*d+4,det=m*h-n*n;
+    const u=(h*(45-x)+n*y)/det,v=(-n*(45-x)-m*y)/det;
+    const delta=[a*u+c*v,b*u+d*v], norm=Math.hypot(...delta);
+    return norm<1e-10?null:q.map((x,i)=>x+delta[i]*Math.min(1,0.2/norm));
+  }
+  // A single Newton step for a non-singular planar 2R arm.
+  function stepInfo(pose,target){
+    const [,el,p]=fk(pose), [x,y]=p;
+    const a=-y,b=el[1]-y,c=x,d=x-el[0],det=a*d-b*c;
+    const u=target[0]-x,v=target[1]-y;
+    if(Math.abs(det)<1e-10)throw Error('Singular Jacobian');
+    const dq=[(d*u-b*v)/det,(a*v-c*u)/det];
+    const next=pose.map((z,i)=>z+dq[i]);
+    return {pose,p,dq,next,j:[a,b,c,d],error:[u,v],target,after:fk(next)[2]};
+  }
+  function setup(root){
+    const kind=root.dataset.kind;
+    const $=s=>root.querySelector(s), all=s=>[...root.querySelectorAll(s)];
+    const svg=$('svg'), scene=$('.k-scene'), inputs=all('input[type=range]');
+    let values=()=>inputs.map(e=>+e.value);
+    const checked=v=>Boolean($('input[value="'+v+'"]:checked'));
+    let q=[0,0],history=[fk(q)[2]],stalled=false;
+    let joint=0, shift=1, round=0, trial=stepInfo(A,[31,20]);
+    const tolerance=0.0001; // cm, numerical example only
+    let origin=[38,244],scale=5;
+    if(kind==='columns'){origin=[48,265];scale=6}
+    if(kind==='fk'){origin=[165,165];scale=2.66}
+    if(kind==='ik'){origin=[118,212];scale=3.4}
+    if(kind==='solve'){origin=[35,165];scale=5.1}
+    const [ox,oy]=origin, xy=([x,y])=>[ox+x*scale,oy-y*scale];
+    let markup='';
+    function line(pts,color,w=2,dash='',opacity=1){
+      markup+='<polyline fill="none" stroke="'+color+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="'+(dash||'none')+'" opacity="'+opacity+'" points="'+pts.map(p=>p.join(',')).join(' ')+'"/>';
+    }
+    function dot(p,r,col,fill=bg,w=2,dash='',alpha=1){
+      markup+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+r+'" stroke="'+col+'" fill="'+fill+'" stroke-width="'+w+'" opacity="'+alpha+'" stroke-dasharray="'+(dash||'none')+'"/>';
+    }
+    function label(x,y,s,c=ink){
+      markup+='<text x="'+x+'" y="'+y+'" fill="'+c+'">'+s+'</text>';
+    }
+    function arrow(p,t,col){
+      const dx=t[0]-p[0],dy=t[1]-p[1],length=Math.hypot(dx,dy);
+      if(length<1)return;
+      const k=Math.min(9,length/2)/length,u=dx*k,v=dy*k;
+      line([p,t],col,2.6);
+      line([[t[0]-u-v*.5,t[1]-v+u*.5],t,[t[0]-u+v*.5,t[1]-v-u*.5]],col,2.6);
+    }
+    function axes(){
+      markup='';
+      for(let a=-80;a<=80;a+=10){
+        const [x,y]=xy([a,a]);
+        if(x>8&&x<322)line([[x,9],[x,321]],ink,1,'',.075);
+        if(y>8&&y<322)line([[9,y],[321,y]],ink,1,'',.075);
+      }
+      line([[9,oy],[320,oy]],ink,1.35,'',.5);line([[ox,321],[ox,10]],ink,1.35,'',.5);
+      line([[315,oy-4],[320,oy],[315,oy+4]],ink,1.4);
+      line([[ox-4,15],[ox,10],[ox+4,15]],ink,1.4);
+      label(299,oy+20,'+x'); label(ox-26,18,'+y');
+      label(ox-19,oy+19,'O');
+      line([[16,297],[16,302],[16+scale*10,302],[16+scale*10,297]],ink,1.5);
+      label(16,319,'10 cm');
+    }
+    function arm(q,col,dashed=false,thick=false){
+      let pts=fk(q).map(xy);
+      line(pts,col,thick?3*scale:6,dashed?'8 6':'',thick?.42:1);
+      if(thick)line(pts,col,2);
+      dot(pts[1],6.5,col,bg,3);
+      dot(pts[2],4,col,col,1);
+      dot(pts[0],7,ink,bg,3);
+    }
+    const goal=g=>{dot(xy(g),9,amber,'none',2.5);dot(xy(g),2.5,amber,amber,0)};
+    function post(g){
+      const p=xy(g);
+      dot(p,3*scale,red,bg);dot(p,3*scale,red,red,1,'',.17);
+      line([[p[0]-5,p[1]-5],[p[0]+5,p[1]+5]],red);
+      line([[p[0]+5,p[1]-5],[p[0]-5,p[1]+5]],red);
+    }
+    function render(){
+      axes();
+      let report='';
+      inputs.forEach(e=>e.previousElementSibling.textContent=fmt(+e.value)+(kind==='fk'?'°':kind==='ik'?' cm':'%'));
+      if(kind==='fk'){
+        const [a,b]=values().map(x=>x*rad), pose=[a,b], [,el,p]=fk(pose);
+        let [x,y]=xy(p);
+        line([[ox,y],[x,y],[x,oy]],blue,1.8,'4 5');
+        arm(pose,green);
+        if(a===0&&Math.abs(b-pi/2)<1e-6){label(x+10,y-6,'P');label(x+10,oy-7,'E')}
+        report='<b>夹爪 P '+pair(p)+'</b><br>肘 E '+pair(el)+'<br>朝向 φ = '+fmt((a+b)/rad)+'°';
+      }
+      if(kind==='ik'){
+        const g=values(), solutions=ik(g);
+        dot(origin,30*scale,green,'none',1.8,'5 4');
+        dot(xy(g),20*scale,amber,'none',1.8,'5 4');
+        line([origin,xy(g)],ink,1.2,'3 4',.6);
+        dot(origin,6,ink);
+        solutions.forEach((sol,i)=>arm(sol,i?blue:green,i===1));
+        goal(g);
+        report='<b>距离 '+fmt(Math.hypot(...g))+' cm · '+['无解','一个解','两个解'][solutions.length]+'</b>';
+        if(!solutions.length)report+='<br>目标'+(Math.hypot(...g)<10?'太近，折回也够不到。':'太远，伸直也够不到。');
+        solutions.forEach((sol,i)=>report+='<br><b class="'+(i?'k-blue':'')+'">'+(solutions.length===1?'相切':i?'B 虚线':'A 实线')+'</b>　'+angles(sol));
+      }
+      if(kind==='choose'){
+        const g=[10,24], candidates=[];
+        [A,B].forEach((sol,i)=>{
+          const causes=[];
+          if(checked('pole')&&clearance(sol,g)<=0)causes.push('碰柱');
+          if(checked('limit')&&sol[1]<-80*rad)causes.push('肘超限');
+          if(checked('yaw')&&Math.abs((sol[0]+sol[1])/rad+22.62)>1)causes.push('朝向不符');
+          const cost=dist(sol,[55*rad,-90*rad])**2/rad**2;
+          if(!causes.length)candidates.push({name:i?'B':'A',cost:cost});
+          arm(sol,causes.length?red:i?blue:green,i===1);
+          report+='<div><b class="'+(causes.length?'k-red':i?'k-blue':'')+'">'+(i?'B':'A')+'</b>　'+(causes.join('、')||'可行 · 代价 '+fmt(cost,1)+' 度²')+'</div>';
+        });
+        goal([30,20]);
+        if(checked('pole'))post(g);
+        report+=candidates.length?'<b>优先尝试 '+candidates.sort((a,b)=>a.cost-b.cost)[0].name+'，仍需检查路径。</b>':'<b class="k-red">没有可行的终点。</b>';
+      }
+      if(kind==='path'){
+        const pose=interp(values()[0]/100),p=fk(pose)[2],g=[36,24],pole=checked('pole'),gap=clearance(pose,g);
+        const hit=pole&&gap<=0;
+        line(Array.from({length:101},(_,i)=>xy(fk(interp(i/100))[2])),blue,2.5,'4 4');
+        arm(pose,hit?red:green,false,true);goal([30,20]);
+        if(pole)post(g);
+        const [px,py]=xy(p);
+        dot([px,py],4,ink,bg,2.5);
+        label(px+10,py-9,'P');
+        report='<b>离杯心 '+fmt(dist(p,[30,20]))+' cm</b><br>肩、肘角 '+angles(pose)+'<br>工具中心 '+pair(p)+'<br>'+(hit?'<b class="k-red">此刻碰柱</b>':pole?'与立柱间隙 '+fmt(gap)+' cm':'已移除立柱');
+      }
+      if(kind==='columns'){
+        const turn=values()[0],pivot=fk(A)[joint],p=[30,20];
+        const radius=[30-pivot[0],20-pivot[1]],vel=[-radius[1],radius[0]];
+        const at=t=>fk(A.map((v,i)=>i===joint?v+t:v));
+        const actual=at(turn),prediction=p.map((v,i)=>v+turn*vel[i]);
+        const pt=xy(p);
+        inputs[0].previousElementSibling.textContent=turn.toFixed(2)+' rad';
+        line(fk(A).map(xy),ink,3,'4 5',.5);
+        line([xy(pivot),pt],amber,2,'6 4');
+        line(Array.from({length:41},(_,i)=>xy(at(.5*i/40)[2])),green,2.3,'',.55);
+        line(actual.map(xy),green,4,'',.55);
+        dot(xy(actual[1]),5,green);dot(xy(pivot),9,amber,'none',3);
+        dot(pt,5,ink);
+        arrow(pt,xy(prediction),blue);
+        dot(xy(actual[2]),4.5,green,green);
+        label(pt[0]+10,pt[1]+5,'P');
+        label(224,288,'E');
+        label(64,49,joint?'绕肘 E':'绕肩 O',amber);
+        report='<b>'+(joint?'第二列 · 肘':'第一列 · 肩')+'</b><br>半径向量 '+pair(radius)+' cm<br>变化率 '+pair(vel)+' cm/rad<br>预测位移 '+pair(vel.map(v=>v*turn))+' cm<br>实际位移 '+pair(actual[2].map((v,i)=>v-p[i]),3)+' cm';
+      }
+      if(kind==='newton'){
+        markup='';
+        const {pose,p,dq,next,j,error,target,after}=trial;
+        const done=dist(after,target)<tolerance&&round>0;
+        const screen=([x,y])=>[32+6.4*x,165-6.4*y];
+        const current=round?next:pose,now=fk(current);
+        line([[13,165],[316,165]],ink,1,'',.3);
+        line([[32,181],[32,10]],ink,1,'',.3);
+        label(294,183,'+x');label(5,18,'+y');
+        label(10,182,'O');
+        label(49,26,'目标 '+pair(target)+' cm',amber);
+        line(fk(pose).map(screen),ink,2,'4 4',.5);
+        line(now.map(screen),green,5);
+        now.forEach(x=>dot(screen(x),5,green));
+        dot(screen(target),8,amber,'none',2);
+        // Recenter the view at the midpoint of the requested displacement.
+        const magnification=86/Math.hypot(...error);
+        const zoom=([x,y])=>[94+(x-(p[0]+target[0])/2)*magnification,265-(y-(p[1]+target[1])/2)*magnification];
+        line([[12,190],[318,190]],ink,1,'',.25);
+        label(10,212,'本步轨迹',ink);
+        line([[186,198],[186,322]],ink,1,'',.22);
+        label(199,212,round?'剩余误差':'初始误差',ink);
+        const here=round?after:p;
+        const diff=dist(here,target);
+        // The error and the full correction use separate isotropic scales.
+        const ex=27*(target[0]-here[0])/diff,ey=-27*(target[1]-here[1])/diff;
+        const tip=[258+ex,262+ey],start=[258-ex,262-ey];
+        dot([258,262],39,ink,'none',1,'3 5',.3);
+        arrow(start,tip,green);
+        dot(start,4,green,green);dot(tip,7,amber,'none',2.4);
+        const pretty=v=>v<.000001?v.toExponential(2):fmt(v,8);
+        label(199,323,pretty(diff)+' cm',green);
+        const first=zoom(p),last=zoom(target);
+        line([first,last],blue,2,'5 4');
+        if(round){
+          line(Array.from({length:41},(_,i)=>zoom(fk(pose.map((v,k)=>v+dq[k]*i/40))[2])),green,2.5);
+        }
+        dot(first,4,ink,ink);
+        dot(last,7,amber,'none',2);
+        if(round)dot(zoom(after),3.6,green,green,0);
+        const vertical=first[1]>293;
+        label(first[0]+(vertical?11:-42),first[1]+5,'起点');
+        label(last[0]+11,last[1]+5,'目标',amber);
+        line([[10,303],[10,307],[53,307],[53,303]],ink,1.5);
+        label(10,324,fmt(43/magnification,6)+' cm');
+
+        const status=round?'第 '+round+' 步'+(done?' · 已收敛':''):'起点 · 准备求解';
+        report='<b>'+status+'</b><br>步前位移差 '+pair(error,6)+' cm<br>J 第一行 '+pair(j.slice(0,2),4)+'<br>J 第二行 '+pair(j.slice(2),4)+'<br>'+(round?'本步':'拟用')+'增量 '+pair(dq,6)+' rad<br><b>'+(round?'剩余':'当前')+'误差 '+pretty(diff)+' cm</b>';
+        $('[data-correct]').disabled=done;
+      }
+      if(kind==='solve'){
+        const err=dist(fk(q)[2],[45,0]);
+        arm(q,green);
+        history.forEach(p=>dot(xy(p),2,blue,blue,1));
+        goal([45,0]);
+        const status=err<.01?'已收敛':stalled?'停在奇异位形':'待迭代';
+        report='<b>第 '+(history.length-1)+' 步 · '+status+'</b><br>肩、肘角 '+angles(q)+'<br>位置误差 '+fmt(err,5)+' cm';
+      }
+      scene.innerHTML=markup;
+      $('.k-report').innerHTML=report;
+      $('desc').textContent='基座固定，横轴向右、纵轴向上。'+$('.k-report').innerText;
+    }
+    root.addEventListener('input',render);
+    root.addEventListener('click',ev=>{
+      const btn=ev.target.closest('button'); if(!btn)return;
+      const d=btn.dataset;
+      if(d.joint!==undefined){
+        joint=Number(d.joint);
+        all('[data-joint]').forEach(el=>el.setAttribute('aria-pressed',String(el===btn)));
+      }
+      if(d.shift||btn.hasAttribute('data-rewind')){
+        if(d.shift)shift=+d.shift;
+        round=0;trial=stepInfo(A,[30+shift,20]);
+        all('[data-shift]').forEach(el=>el.setAttribute('aria-pressed',String(+el.dataset.shift===shift)));
+      }
+      if(btn.hasAttribute('data-correct')){
+        if(round)trial=stepInfo(trial.next,trial.target);
+        round++;
+      }
+      if(d.fk||d.xy||d.t)(d.fk||d.xy||d.t).split(',').forEach((v,i)=>inputs[i].value=v);
+      if(btn.classList.contains('k-reset'))all('input').forEach(e=>e.checked=false);
+      if(d.start){
+        q=[0,+d.start*rad];history=[fk(q)[2]];stalled=false;
+        all('[data-start]').forEach(el=>el.setAttribute('aria-pressed',String(el===btn)));
+      }
+      if(d.run)for(let i=0;i<+d.run&&dist(fk(q)[2],[45,0])>=.01;i++){
+        const next=update(q);if(!next){stalled=true;break}
+        q=next;history.push(fk(q)[2]);
+      }
+      render();
+    });
+    if(kind==='ik'){
+      svg.classList.add('k-pick');
+      function drag(e){
+        let p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+        inputs[0].value=Math.round((p.x-ox)/scale);
+        inputs[1].value=Math.round((oy-p.y)/scale);
+        render();
+      }
+      svg.addEventListener('pointerdown',e=>{svg.setPointerCapture(e.pointerId);drag(e)});
+      svg.addEventListener('pointermove',e=>{if(svg.hasPointerCapture(e.pointerId))drag(e)});
+    }
+    if(kind==='solve')$('[data-start]').setAttribute('aria-pressed','true');
+    if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>root.classList.toggle('in-view',entry.isIntersecting)).observe(root);
+    render();
+  }
+  document.querySelectorAll('figure.kin').forEach(setup);
+})();
+</script>
+{{ end }}
