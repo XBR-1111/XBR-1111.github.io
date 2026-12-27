@@ -1,0 +1,31 @@
+<div class="mp" id="mp-clock">
+<div class="top">同一段转肘动作，给几秒？<small>肩角固定 −10°</small></div>
+<svg class="compact" viewBox="0 0 360 173" role="img" aria-label="肘关节速率随时间变化，水平虚线是每秒 90 度上限">
+<path d="M40 20V145H345" stroke="var(--dim)" fill="none"/>
+<g fill="var(--dim)" font-size="13"><text x="40" y="14">速率（°/s）</text><text x="25" y="149">0</text><text x="35" y="163">0</text><text x="178" y="163">时间（s）</text><text x="337" y="163">5</text><text x="15" y="118">90</text></g>
+<path d="M40 114.4H345" stroke="var(--hot)" stroke-width="1.6" stroke-dasharray="4 4"/>
+<path data-line fill="none" stroke="var(--sea)" stroke-width="3.2"/>
+<circle data-peak r="4" fill="var(--sea)"/>
+<text data-read fill="currentColor" font-size="14"></text>
+</svg>
+<label class="slider">用时<input type="range" min="1" max="5" step=".05" value="2"><output></output></label>
+<div class="status"></div>
+</div>
+<script>
+(()=>{
+ const e=document.querySelector('#mp-clock'),$=s=>e.querySelector(s),slider=$('input');
+ function refresh(){
+ const T=+slider.value,v=337.5/T,a=180*10/Math.sqrt(3)/T**2;
+ $('output').textContent=T.toFixed(2)+' s';
+ const end=40+61*T,peak=145-v*.34;
+ $('[data-line]').setAttribute('d',Array.from({length:101},(_,i)=>{
+ const u=i/100;return (i?'L':'M')+(40+61*T*u)+' '+(145-.34*5400*u*u*(1-u)**2/T)
+ }).join(' '));
+ $('[data-peak]').setAttribute('cx',(40+end)/2);$('[data-peak]').setAttribute('cy',peak);
+ const text=$('[data-read]');text.textContent=v.toFixed(1)+' °/s';text.setAttribute('x',Math.max(135,(40+end)/2+8));text.setAttribute('y',Math.max(32,Math.abs(peak-9-114)<14?peak-25:peak-9));
+ const tag=ok=>ok?'<b class="ok">通过</b>':'<b class="bad">超限</b>';
+ $('.status').innerHTML='峰值速率 '+v.toFixed(1)+' / 90 °/s　'+tag(v<=90)+'<br>加速度峰值 '+a.toFixed(1)+' / 180 °/s²　'+tag(a<=180);
+ }
+ slider.oninput=refresh;refresh();
+})();
+</script>

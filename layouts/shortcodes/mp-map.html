@@ -1,0 +1,168 @@
+{{ $tree := eq (.Get 0) "tree" }}
+<div class="mp" id="mp-{{ .Get 0 }}" data-motion-mode="step">
+<div class="top">{{ if $tree }}RRT-Connect · 双树搜索<small>立柱固定 · 间隙要求 1 cm</small>{{ else }}从桌面到构型空间<small>拖动左图的立柱</small>{{ end }}</div>
+<div class="dual">
+<div><strong>俯视 · cm <button data-zoom>放大柱边</button></strong><canvas width="684" height="600" aria-label="俯视机械臂与立柱" {{ if not $tree }}data-drag{{ end }}></canvas></div>
+<div><strong>肩角与肘角 · °</strong><canvas width="684" height="600" aria-label="横轴为肩角，纵轴为肘角，橙色区为禁区"></canvas></div>
+</div>
+{{ if $tree }}
+<div class="minor"><b class="ok">绿树从 A 出发</b>，<b style="color:var(--blue)">蓝树从 B 出发</b>。橙色叉表示本次延伸被拒绝。</div>
+<div class="row"><button class="go" data-play>播放搜索</button><button data-next>下一步</button><button data-seed>换一组采样</button></div>
+<label class="slider">尝试次数<input type="range" min="0" value="0" data-count><output data-counter></output></label>
+<div class="row"><button data-raw>看原路径</button><button data-cut>尝试抄近路</button><button data-go>沿路径走</button></div>
+{{ else }}
+<div class="minor">橙色区表示碰柱。全图下可拖动立柱或点左图换位置。右图白心圆标出当前姿势。</div>
+<div class="row"><button data-path="0">同时转</button><button data-path="1">先转肘</button><button data-path="2">肩先退 10°</button></div>
+<div class="row"><button data-go class="go">播放路径</button><button data-min>最窄处</button><button data-reset>恢复原图</button></div>
+{{ end }}
+<label class="slider">路径进度<input data-t type="range" min="0" max="1000" value="500"><output data-pct></output></label>
+<div class="status" data-info></div>
+</div>
+{{ if $tree }}
+<script>
+(()=>{
+{{ readFile "content/posts/motion-planning/planner.js" | safeJS }}
+const m=MotionLab, fmt=(x,k=2)=>Number(x.toFixed(k)), pair=q=>'('+q.map(v=>fmt(v,1)).join(', ')+')';
+function setup(tree){
+const el=document.getElementById(tree?'mp-tree':'mp-compare'),$=s=>el.querySelector('[data-'+s+']'),btns=[...el.querySelectorAll('[data-path]')];
+const [world,chart]=el.querySelectorAll('canvas'),sheet=document.createElement('canvas');
+sheet.width=192;sheet.height=216;
+const ctx=sheet.getContext('2d');
+let zoom=false,c=m.pole.slice(),id=0,seed=1,result,steps=0,phase='search',t=.5,path,stats,frame=0,mode='',dragging=false;
+let ink,sea,blue,hot,dim,fog,line;
+function palette(){
+ const style=getComputedStyle(el),v=key=>style.getPropertyValue('--'+key).trim();
+ ink=style.color;sea=v('sea');blue=v('blue');hot=v('hot');dim=v('dim');fog=v('fog');line=v('warn');
+}
+function map(){
+ ctx.clearRect(0,0,192,216);ctx.fillStyle=line;
+ for(let y=0;y<216;y++)for(let x=0;x<192;x++){
+  if(m.gap([-45+(x+.5)*160/192,120-(y+.5)*240/216],c)<=(tree?1:0))ctx.fillRect(x,y,1,1);
+ }
+}
+function surface(node){
+ const g=node.getContext('2d');g.setTransform(2.5,0,0,2.5,0,0);g.clearRect(0,0,274,240);
+ g.lineCap='round';g.lineJoin='round';
+ function path(pts,color,width=2,dash=[]){
+  g.beginPath();g.setLineDash(dash);pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle=color;g.lineWidth=width;g.stroke();g.setLineDash([]);
+ }
+ function dot([x,y],r,color,fill=fog,w=2){g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=fill;g.fill();g.lineWidth=w;g.strokeStyle=color;g.stroke()}
+ function label(x,y,txt,color=dim,align='center',size=16){g.font='500 '+size+'px system-ui,sans-serif';g.fillStyle=color;g.textAlign=align;g.fillText(txt,x,y)}
+ return {g,path,dot,label};
+}
+const W=([x,y])=>zoom?[137+7*(x-c[0]),120-7*(y-c[1])]:[130+2.07*x,119-2.07*y],Q=([x,y])=>[41+(x+45)*1.31,13+(120-y)*.79];
+function draw(){
+ const active=tree&&phase==='search',last=tree&&steps?result.events[steps-1]:null;
+ const q=active?(last?(last.ok?last.b:last.a):m.A):m.sample(path,t),gap=m.gap(q,c);
+ const a=surface(world),b=surface(chart),col=gap<=0?hot:sea;
+ a.g.globalAlpha=.23;
+ for(let i=-40;i<=40;i+=20){
+  a.path([W([i,-50]),W([i,50])],dim,1);
+  a.path([W([-50,i]),W([50,i])],dim,1);
+ }
+ a.g.globalAlpha=.65;a.path([W([-52,0]),W([53,0])],dim,1.3);a.path([W([0,-52]),W([0,52])],dim,1.3);a.g.globalAlpha=1;
+ if(!zoom){a.label(255,125,'+x');a.label(110,17,'+y');a.label(116,138,'O');
+ a.path([[16,207],[16,212],[57.4,212],[57.4,207]],dim,1.8);a.label(37,231,'20')}else{a.path([[16,207],[16,212],[51,212],[51,207]],dim,1.8);a.label(33,231,'5')}
+ if(!active){
+  let tip=[];for(let i=0;i<=170;i++)tip.push(W(m.fk(m.sample(path,i/170))[2]));
+  a.path(tip,blue,1.8,[4,5]);
+ }
+ a.dot(W([30,20]),9,blue,'transparent',2);
+ a.dot(W(c),zoom?21:6.21,hot,hot,0.01);
+ if(!tree&&!zoom)a.dot(W(c),13,hot,'transparent',1);
+ const arm=m.fk(q).map(W);
+ a.path(arm,col,zoom?21:6.21);arm.forEach((p,i)=>a.dot(p,i===0?6:4.8,col,'#fff',2.3));
+ if(gap<=0)a.dot(W(c),zoom?21:6.21,hot,'transparent',2);
+ b.g.imageSmoothingEnabled=false;b.g.drawImage(sheet,41,13,209.6,189.6);
+ b.g.globalAlpha=.38;
+ b.path([[41,13],[250.6,13],[250.6,202.6],[41,202.6],[41,13]],dim,1.1);
+ b.path([Q([0,-120]),Q([0,120])],dim,1);b.path([Q([-45,0]),Q([115,0])],dim,1);b.g.globalAlpha=1;
+ b.label(35,20,'120',dim,'right');b.label(35,112,'0',dim,'right');b.label(37,207,'−120',dim,'right',15);
+ b.label(41,222,'−45');b.label(Q([0,0])[0],222,'0');b.label(249,222,'115');b.label(175,229,'肩角');b.label(20,67,'肘角');
+ if(tree){
+  b.g.globalAlpha=active?1:.25;
+  for(const e of result.events.slice(0,steps))if(e.ok)b.path([Q(e.a),Q(e.b)],e.side?blue:sea,2.4);
+  b.g.globalAlpha=1;
+  if(active&&last&&!last.ok){
+    b.path([Q(last.a),Q(last.b)],hot,2.5,[3,3]);
+    const [x,y]=Q(last.b);
+    b.path([[x-3,y-3],[x+3,y+3]],hot,2);b.path([[x-3,y+3],[x+3,y-3]],hot,2);
+  }
+ }
+ if(!active)b.path(path.map(Q),ink,3);
+ [[m.A,'A',sea],[m.B,'B',blue]].forEach(([u,l,color])=>{const [x,y]=Q(u);b.dot([x,y],4.8,color,color);b.label(x+12,y-5,l,color,'left',17)});
+ b.dot(Q(q),6.5,ink,'#fff',2.8);
+ const signed=n=>'<b class="'+(n<=(tree?1:0)?'bad':'ok')+'">'+fmt(n)+' cm</b>';
+ if(active){
+   $('info').innerHTML='种子 '+seed+' · '+(last?(last.side?'从 B 树':'从 A 树')+(last.ok?'延伸成功':'延伸受阻，保留原节点'):'两棵树分别从 A、B 出发')+'<br>当前关节角 '+pair(q)+'°　间隙 '+signed(gap);
+ }else{
+   $('info').innerHTML=(tree?('种子 '+seed+' · '+(phase==='cut'?'简化后':'已连通')+' · '+path.length+' 个点 · 长度 '+fmt(m.length(path))+'°'):('立柱 '+pair(c)+' cm　关节角 '+pair(q)+'°'))+'<br>当前间隙 '+signed(gap)+'　全程最小 '+signed(stats.min);
+ }
+ if(tree){
+   $('count').value=steps;$('counter').textContent=steps+' / '+result.events.length;
+   $('cut').setAttribute('aria-pressed',phase==='cut');$('raw').setAttribute('aria-pressed',phase==='raw');
+   $('next').disabled=steps===result.events.length;
+   $('play').textContent=mode==='search'?'暂停搜索':steps===result.events.length?'重播搜索':'播放搜索';
+ }else btns.forEach((b,i)=>b.setAttribute('aria-pressed',id===i));
+ $('zoom').textContent=zoom?'看全图':'放大柱边';$('t').disabled=active;$('t').value=active?0:Math.round(t*1000);$('pct').textContent=active?'—':Math.round(t*100)+'%';
+ $('go').textContent=mode==='path'?'暂停':tree?'沿路径走':'播放路径';
+}
+$('zoom').onclick=()=>{zoom=!zoom;draw()};
+function stop(){cancelAnimationFrame(frame);mode=''}
+function select(p){path=p;stats=m.scan(p,c)}
+function tour(){
+ if(mode==='path'){stop();draw();return}
+ stop();if(tree&&phase==='search')setStep(result.events.length);
+ mode='path';if(t>=.999||Math.abs(t-.5)<.0001||(!tree&&Math.abs(t-stats.at)<1e-9))t=0;
+ const start=performance.now()-t*5500;
+ function tick(now){t=Math.min(1,Math.max(0,(now-start)/5500));if(t>=1)stop();else frame=requestAnimationFrame(tick);draw()}
+ frame=requestAnimationFrame(tick)
+}
+$('t').oninput=()=>{stop();t=+$('t').value/1000;draw()};$('go').onclick=tour;
+function setStep(k,style='raw'){
+ steps=k;phase=k===result.events.length?style:'search';
+ if(phase!=='search'){select(phase==='cut'?result.short:result.path);t=0}
+}
+palette();map();
+if(!tree){
+ function update(){stop();map();select(m.routes[id]);draw()}
+ btns.forEach((btn,i)=>btn.onclick=()=>{stop();id=i;select(m.routes[id]);t=stats.at;draw()});
+ $('min').onclick=()=>{stop();t=stats.at;draw()};
+ $('reset').onclick=()=>{zoom=false;id=0;c=m.pole.slice();t=.5;update()};
+ function move(ev){
+   if(zoom)return;const box=world.getBoundingClientRect();
+   c=[((ev.clientX-box.left)*273.6/box.width-130)/2.07,(119-(ev.clientY-box.top)*240/box.height)/2.07].map(x=>Math.min(49,Math.max(-49,Math.round(x))));
+   update()
+ }
+ world.onpointerdown=e=>{world.setPointerCapture(e.pointerId);dragging=true;move(e)};
+ world.onpointermove=e=>{if(dragging)move(e)};
+ world.onlostpointercapture=()=>dragging=false;
+ select(m.routes[0]);
+}else{
+ const seeds=[1,728,2,3,11,13];
+ function reset(){stop();result=m.plan(seed);$('count').max=result.events.length;setStep(0);draw()}
+ $('count').oninput=()=>{stop();setStep(+$('count').value);draw()};
+ $('seed').onclick=()=>{seed=seeds[(seeds.indexOf(seed)+1)%seeds.length];reset()};
+ $('next').onclick=()=>{stop();setStep(Math.min(steps+1,result.events.length));draw()};
+ for(let k of ['raw','cut'])$(k).onclick=()=>{stop();setStep(result.events.length,k);draw()};
+ $('play').onclick=()=>{
+   if(mode==='search'){stop();draw();return}
+   stop();mode='search';if(steps===result.events.length)setStep(0);
+   let since=performance.now();
+   function tick(now){
+    if(now-since>230){setStep(steps+1);since=now}
+    if(steps===result.events.length)stop();else frame=requestAnimationFrame(tick);
+    draw();
+   }frame=requestAnimationFrame(tick)
+ };
+ reset();
+}
+draw();
+const refresh=()=>{palette();map();draw()};
+const watch=new MutationObserver(refresh);
+for(let n of [document.documentElement,document.body])watch.observe(n,{attributes:true,attributeFilter:['class','data-theme']});
+}
+setup(false);setup(true);
+})();
+</script>
+{{ end }}

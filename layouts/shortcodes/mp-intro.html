@@ -1,0 +1,196 @@
+<style>
+.mp{--sea:#097668;--blue:#345fae;--hot:#b44220;--wash:#eff6f3;--fog:#f5f7fa;--warn:#f6d2c1;--dim:#536273;color:var(--primary);font-size:15px;line-height:1.52;border:1px solid var(--border);background:var(--entry);border-radius:13px;padding:14px;margin:22px 0;box-sizing:border-box;font-variant-numeric:tabular-nums}
+body.dark .mp,[data-theme=dark] .mp{--sea:#5ed6ba;--blue:#91b8ff;--hot:#ff9d75;--wash:#1d3533;--fog:#252831;--warn:#6d382d;--dim:#bfc9d5}
+.mp *{box-sizing:border-box}
+.mp .top,.mp .row,.mp .slider{display:flex;align-items:center;gap:7px;justify-content:space-between}
+.mp .row,.mp .slider{margin-top:10px}
+.mp .top{font-weight:700;line-height:1.4}
+.mp .top small,.mp .minor{font-weight:400;color:var(--dim);font-size:13px}
+.mp button,.mp select{color:var(--primary);font-size:14px;font-weight:600;line-height:1.35;background:var(--entry);border-radius:7px;border:1px solid var(--border);padding:8px 3px;cursor:pointer;min-height:39px;flex:1;font-family:inherit}
+.mp button[aria-pressed=true],.mp .go{background:var(--wash);border-color:var(--sea);color:var(--sea)}
+.mp button:hover,.mp button:focus-visible{border-color:var(--sea)}
+.mp button:disabled{opacity:.5;cursor:default}
+.mp .slider{font-size:14px}
+.mp input[type=range]{flex:1;min-width:44px;accent-color:var(--sea);height:26px;margin:0 3px}
+.mp .status{margin-top:10px;background:var(--fog);padding:8px 11px;border-radius:7px;font-size:14px}
+.mp .ok{color:var(--sea)}.mp .bad{color:var(--hot)}
+.mp svg{display:block;width:100%;font-family:inherit;margin:0 auto;color:inherit}
+.mp .dual{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 4px}
+.mp .dual>div{min-width:0;background:var(--fog);border-radius:7px;padding:6px}
+.mp .dual canvas{display:block;width:100%;max-height:255px;max-width:288px;aspect-ratio:1.14;margin:auto}
+.mp canvas[data-drag]{touch-action:none;cursor:crosshair}
+.mp .dual strong{display:block;text-align:center;font-size:14px;font-weight:600}
+.mp #mp-scene{max-width:552px}
+.mp .labels{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.mp .labels button{font-weight:500}
+.mp .labels b{display:block;color:var(--blue);font-size:13px}
+.mp .labels button:nth-child(odd) b{color:var(--sea)}
+.mp .labels button[aria-pressed=true]{border-color:var(--blue);color:var(--blue);background:var(--fog)}
+.mp .labels button[aria-pressed=true]{font-weight:700}
+.mp .compact{max-width:500px}
+.mp .bar{display:flex;align-items:center;gap:12px;margin:6px 0}
+.mp .bar label{width:7em;font-size:14px}
+.mp .bar div{flex:1}
+.mp .bar i{display:block;border-radius:2px;height:14px;background:var(--blue)}
+.mp .bar span{width:4.7em;text-align:right}
+.mp .bar:nth-child(odd) i{background:var(--sea)}
+.mpnav{font-size:.9em;line-height:1.6;margin:30px 0}
+.mpnav #TableOfContents>ul{list-style:none;padding:0}
+.mpnav #TableOfContents>ul>li{margin:14px 0}
+.mpnav #TableOfContents>ul>li>a{font-weight:bold}
+.mpnav #TableOfContents ul ul{padding-left:1.5em}
+.mpnav summary{cursor:pointer}
+@media(max-width:550px){
+.mp{padding:10px;font-size:14px}.mp .top small{font-size:12px}.mp .labels,.mp .row{gap:5px}
+.mp .dual{gap:4px}.mp .dual>div{padding:5px 0}.mp .dual strong{font-size:13px}.mp .dual canvas{max-height:none}
+.mp .labels button{font-size:13px;padding:5px 1px}.mp .labels b{font-size:12px}
+.mp .status{padding:7px 8px}
+}
+@media(max-width:380px){.mp .top small{display:none}.mp button,.mp select,.mp .slider{font-size:13px}.mp .labels button{font-size:12px}.mp .labels b{font-size:11px}}
+@media(max-height:600px){.mp .dual canvas{max-width:235px;max-height:207px}.mp .row,.mp .slider{margin-top:6px}.mp .status{margin-top:7px}.mp #mp-scene{max-width:450px}}
+
+.post-single:has(#mp-hero) .post-description{display:none}
+.post-single:has(#mp-hero) .post-header{margin:10px 0 16px}
+.post-single:has(#mp-hero) .post-title{font-size:clamp(26px,5.8vw,36px);line-height:1.28}
+.post-single:has(#mp-hero) .post-title .entry-hint svg{width:21px;height:21px}
+#mp-hero{margin-top:12px}
+.mp .dual button{font-size:13px;color:var(--sea);font-weight:500;padding:0 4px;border:0;min-height:auto;background:transparent;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:520px){
+ .post-content:has(#mp-hero) table{font-size:14px;line-height:1.55}
+ .post-content:has(#mp-hero) table :is(th,td){padding:7px 5px;overflow-wrap:anywhere;min-width:0;white-space:normal}
+ .post-single:has(#mp-hero) .breadcrumbs{display:none}
+ .mp .dual button{font-size:12px}.mp .dual strong{font-size:12px}
+}
+@media(max-height:675px){
+ .post-single:has(#mp-hero) .breadcrumbs{display:none}
+ .post-single:has(#mp-hero) .post-header{margin:0 0 10px}
+ .post-single:has(#mp-hero) .post-title{font-size:clamp(25px,5.8vw,31px)}
+ .mp .dual canvas{max-width:219px;max-height:192px}
+ .mp .dual{margin-top:5px}.mp .dual>div{padding:3px}
+ .mp{padding:10px}.mp .status{padding:5px 8px;margin-top:6px}
+ .mp .row,.mp .slider{margin-top:5px}
+ #mp-hero #mp-scene{max-width:420px}
+}
+@media(max-height:560px) and (min-width:620px){
+ #mp-hero #mp-scene{max-width:345px}
+ #mp-hero .labels button{padding:3px 2px}
+ #mp-hero .top{display:none}
+}
+
+.post-single:has(#mp-hero) .post-title{text-wrap:pretty}
+body.mp-reading #top-link{visibility:hidden;pointer-events:none}
+@media(max-width:380px){
+ .post-content:has(#mp-hero) table :is(th,td){padding-inline:4px}
+ .post-content:has(#mp-hero) table:nth-of-type(3) th{min-width:3.7em}
+ .post-content:has(#mp-hero) table:nth-of-type(3) td:first-child{width:31%}
+}
+.mp .status b{white-space:nowrap}
+@media(max-width:355px){.post-single:has(#mp-hero) .post-title{font-size:23px}.post-single:has(#mp-hero) .entry-hint svg{max-width:14px}}
+#mp-hero #mp-scene{max-width:530px;margin:6px auto}
+#mp-hero .labels button{font-size:14px;line-height:1.3;min-height:38px}
+#mp-hero .labels button[aria-pressed=true]{background:var(--wash);color:var(--sea);border-color:var(--sea)}
+#mp-hero .row{justify-content:flex-start}
+#mp-hero #mp-play{flex:0 0 auto;padding:5px 12px}
+#mp-state{flex:auto;text-align:right;font-size:14px}
+@media(max-height:675px){#mp-hero #mp-scene{max-width:388px;margin:3px auto}}
+@media(max-height:560px) and (min-width:620px){#mp-hero #mp-scene{max-width:330px}#mp-hero .top{display:flex}}
+@media(max-width:380px){#mp-hero .labels button,#mp-state{font-size:13px}#mp-hero #mp-play{padding:5px 7px}}
+#when ~ table:first-of-type{font-size:15px;line-height:1.55}
+#when ~ table:first-of-type :is(th,td){vertical-align:top;padding:8px 10px}
+#when ~ table:first-of-type :is(th,td):first-child{width:34%}
+@media(max-width:550px){#when ~ table:first-of-type{font-size:14px;line-height:1.45}#when ~ table:first-of-type :is(th,td){padding:5px}}
+</style>
+<div class="mp" id="mp-hero" data-motion-mode="step">
+<div class="top">机械臂能留出 10 mm 吗？<small>俯视图 · 已知立柱位置</small></div>
+<svg id="mp-scene" viewBox="0 0 460 204" role="img" aria-labelledby="mp-title mp-description">
+<title id="mp-title">立柱移动前后，同一条路径还够宽吗？</title>
+<desc id="mp-description">左图显示机械臂与夹爪路径，右图放大间隙最小的一刻。橙色代表立柱，浅色圈表示要求额外留出的十毫米。</desc>
+<defs>
+ <clipPath id="mp-inset"><rect x="235" y="0" width="225" height="204" rx="10"/></clipPath>
+ <pattern id="mp-grid" x="45" y="113" width="26.5" height="26.5" patternUnits="userSpaceOnUse"><path fill="none" d="M0 26.5V0H26.5" stroke="var(--dim)" opacity=".17"/></pattern>
+</defs>
+<rect width="225" height="204" rx="10" fill="var(--fog)"/>
+<rect x="235" width="225" height="204" rx="10" fill="var(--fog)"/>
+<rect x="12" y="8" width="201" height="188" fill="url(#mp-grid)"/>
+<path d="M45 189V15m-4 6 4-6 4 6M14 113H212m-6 -4 6 4 -6 4" stroke="var(--dim)" fill="none"/>
+<g font-size="16" fill="var(--dim)"><text x="13" y="23">+y</text><text x="194" y="98">+x</text><text x="18" y="129">O</text></g>
+<path id="mp-route" stroke="var(--blue)" fill="none" stroke-width="2.5" stroke-dasharray="4 4"/>
+<circle id="mp-pole" cx="140.4" cy="49.4" r="7.95" fill="var(--hot)"/>
+<polyline id="mp-arm" points="45,113 124.5,113 137.35,61.58" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="var(--sea)" stroke-width="7.95"/>
+<g stroke="var(--sea)" fill="var(--entry)" stroke-width="2.2">
+ <circle cx="45" cy="113" r="6"/><circle id="mp-elbow" cx="124.5" cy="113" r="5"/><circle id="mp-tip" cx="137.35" cy="61.58" r="3.1"/>
+</g>
+<g clip-path="url(#mp-inset)">
+ <circle id="mp-ring" cx="376.5" cy="73" r="56" fill="var(--warn)" stroke="var(--hot)" stroke-dasharray="4 5" stroke-width="1.6"/>
+ <circle id="mp-column" cx="376.5" cy="73" r="42" fill="var(--hot)"/>
+ <polyline id="mp-detail" points="292.5,409 360.4,137.36" stroke="var(--sea)" stroke-width="42" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+ <text x="376.5" y="79" text-anchor="middle" id="mp-object" font-size="17" font-weight="600" fill="var(--entry)">立柱</text>
+</g>
+<g font-size="17" text-anchor="middle" font-weight="550" fill="currentColor"><text x="115" y="23">夹爪路径</text><text x="278" y="24">最窄处</text></g>
+<g fill="var(--dim)" font-size="15"><path d="M16 169V175H42.5V169" stroke="currentColor" fill="none"/><text x="12" y="194">10 cm</text></g>
+</svg>
+<div class="labels"><button type="button">原位置</button><button type="button" aria-pressed="true">移近 1 cm</button><button type="button">肩先退 10°</button></div>
+<div class="row"><button type="button" id="mp-play">播放路径</button><span id="mp-state" aria-live="polite">最小间隙 2.4 mm · 不足</span></div>
+</div>
+<script>
+(()=>{
+{{ readFile "content/posts/motion-planning/planner.js" | safeJS }}
+const m=MotionLab, root=document.getElementById('mp-hero'), get=id=>root.querySelector('#mp-'+id), buttons=[...root.querySelectorAll('.labels button')];
+const W=([x,y])=>[45+2.65*x,113-2.65*y], Z=([x,y])=>[376.5+14*(x-36),73-14*(y-24)];
+const point=(id,[x,y])=>{get(id).setAttribute('cx',x);get(id).setAttribute('cy',y)};
+const draw=(id,xy)=>get(id).setAttribute('points',xy.map(v=>v.join(',')).join(' '));
+let path,at=0,frame=0,t=0;
+function pose(r){
+ const arm=m.fk(m.sample(path,r)).map(W);
+ draw('arm',arm);point('elbow',arm[1]);point('tip',arm[2]);
+}
+function stop(){cancelAnimationFrame(frame);frame=0;get('play').textContent=t>=1?'重播':'播放路径'}
+function choose(i){
+ path=m.routes[i===2?2:1];const c=[36,i===0?25:24],stats=m.scan(path,c);at=t=stats.at;stop();
+ buttons.forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+ get('route').setAttribute('d',Array.from({length:221},(_,i)=>(i?'L':'M')+W(m.fk(m.sample(path,i/220))[2]).join(' ')).join(' '));
+ point('pole',W(c));point('column',Z(c));point('ring',Z(c));
+ get('object').setAttribute('y',Z(c)[1]+6);
+ draw('detail',m.fk(m.sample(path,at)).map(Z));pose(at);
+ const good=path.slice(1).every((q,j)=>m.valid(path[j],q,c,1));
+ get('state').innerHTML='最小间隙 <b class="'+(good?'ok':'bad')+'">'+(stats.min*10).toFixed(1)+' mm · '+(good?'通过':'不足')+'</b>';
+}
+buttons.forEach((b,i)=>b.onclick=()=>choose(i));
+get('play').onclick=()=>{
+ if(frame){stop();return}
+ if(t===at||t>=1)t=0;
+ const start=performance.now()-t*4400;get('play').textContent='暂停';
+ function tick(now){t=Math.min(1,Math.max(0,(now-start)/4400));pose(t);if(t<1)frame=requestAnimationFrame(tick);else stop()}
+ frame=requestAnimationFrame(tick)
+};
+choose(1);
+document.addEventListener('DOMContentLoaded',()=>{
+ const scene=document.getElementById('mp-belief');
+ if(scene){
+   const switches=[...scene.querySelectorAll('button')],trace=m.routes[1];
+   const gap=col=>10*m.scan(trace,col).min,actual=gap(m.pole),old=gap([36,25]);
+   const bar=(tag,n)=>{
+     const el=scene.querySelector('[data-'+tag+']');
+     el.parentElement.classList.toggle('missing',n===null);
+     el.style.width=(n===null?0:n/15*100)+'%';
+     el.style.background=n>=10?'var(--sea)':'var(--hot)';
+     el.parentElement.nextElementSibling.textContent=n===null?'未知':n.toFixed(1)+' mm';
+   };
+   function switchScene(i){
+     switches.forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+     bar('truth',actual);bar('estimate',[null,old,actual][i]);
+     scene.querySelector('.status').textContent=[
+       '场景里没有这根立柱。程序无法计算与它的间隙。',
+       '旧坐标下检查通过，但桌面上的实际间隙不足 10 mm。',
+       '坐标更新后，程序发现间隙不足，拒绝原路线。'
+     ][i];
+   }
+   switches.forEach((b,i)=>b.onclick=()=>switchScene(i));
+   switchScene(1);
+ }
+ const blocks=[...document.querySelectorAll('.mp,.post-content table')];
+ function guard(){document.body.classList.toggle('mp-reading',blocks.some(v=>{const r=v.getBoundingClientRect();return r.top<innerHeight-25&&r.bottom>innerHeight-140}))}
+ window.addEventListener('scroll',guard,{passive:true});window.addEventListener('resize',guard);guard()
+});
+})();
+</script>

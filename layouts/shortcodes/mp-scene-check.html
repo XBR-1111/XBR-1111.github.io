@@ -1,0 +1,22 @@
+<div id="mp-belief" class="mp" role="group" aria-label="改变规划场景中的立柱信息">
+<div class="top">规划器知道立柱挪过吗？<small>最小间隙要求 10 mm</small></div>
+<div class="row"><button type="button">未录入</button><button type="button" aria-pressed="true">旧坐标</button><button type="button">已更新</button></div>
+<div class="gap-readings">
+  <div>桌面实际间隙<div class="gap-scale"><i data-truth></i></div><strong>2.4 mm</strong></div>
+  <div>规划器估计<div class="gap-scale"><i data-estimate></i></div><strong>12.1 mm</strong></div>
+</div>
+<div class="minor">竖线表示要求留出的 10 mm。</div>
+<div class="status" aria-live="polite">沿用旧坐标，检查通过。实际间隙只有 2.4 mm。</div>
+</div>
+<style>
+#mp-belief .gap-readings{margin:18px 0 10px;font-size:14px;font-variant-numeric:tabular-nums}
+#mp-belief .gap-readings>div{display:grid;grid-template-columns:7em 1fr 5em;align-items:center;gap:6px;margin:12px 0}
+#mp-belief .gap-readings strong{text-align:right;white-space:nowrap}
+#mp-belief .gap-scale{height:14px;position:relative;border-radius:3px;background:var(--border)}
+#mp-belief .gap-scale:after{position:absolute;content:"";top:-4px;bottom:-4px;left:66.66667%;width:2px;background:var(--primary)}
+#mp-belief .gap-scale i{display:block;height:100%;border-radius:3px;background:var(--hot);width:16%}
+#mp-belief .gap-scale [data-estimate]{background:var(--sea);width:80.67%}
+#mp-belief .gap-scale.missing{background:repeating-linear-gradient(135deg,var(--border) 0 2px,transparent 2px 6px)}
+#mp-belief .status{min-height:4.2em}
+@media(max-width:430px){#mp-belief .gap-readings>div{grid-template-columns:6em 1fr 4.5em;gap:5px}#mp-belief .status{min-height:5.65em}}
+</style>

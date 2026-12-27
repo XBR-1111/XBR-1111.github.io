@@ -1,0 +1,108 @@
+<style>
+#mp-branches .branch-tabs{display:none}
+#mp-branches .keys{display:flex;flex-wrap:wrap;gap:5px 14px;font-size:13px;margin:9px 0}
+#mp-branches .keys i{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin:0 5px 2px 0}
+#mp-branches .keys .fork{width:12px;height:12px;border:2px solid var(--hot);border-radius:50%}
+#mp-branches .keys .zone{height:12px;background:var(--warn)}
+#mp-branches .plots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#mp-branches .plot{background:var(--fog);border-radius:9px;padding:9px}
+#mp-branches .plot canvas{display:block;width:100%;height:auto;max-width:min(355px,49vh);margin:5px auto 0}
+#mp-branches .slider{margin:4px 0;font-size:13px}
+#mp-branches .plot .top{font-size:14px}
+#mp-branches .plot .minor{display:block;text-align:center}
+#mp-branches .keys span{white-space:nowrap}
+@media(max-width:615px){
+ #mp-branches .branch-tabs{display:flex}
+ #mp-branches .plots{grid-template-columns:100%}
+ #mp-branches .plot:not(.selected){display:none}
+ #mp-branches .keys{gap:3px 9px;justify-content:center}
+ #mp-branches .plot{padding:7px}
+ #mp-branches .plot canvas{max-width:min(340px,47vh)}
+}
+@media(max-width:380px){#mp-branches .keys{display:grid;grid-template-columns:1fr 1fr}}
+</style>
+<div class="mp" id="mp-branches">
+<div class="top">同一台机械臂，两次 RRT-Connect 搜索</div>
+<div class="row branch-tabs" role="group" aria-label="采样序列"><button aria-pressed="true">种子 1</button><button aria-pressed="false">种子 728</button></div>
+<div class="keys"><span><i style="background:var(--sea)"></i>起点树 A</span><span><i style="background:var(--blue)"></i>目标树 B</span><span><i class="fork"></i>分叉点</span><span><i class="zone"></i>间隙 ≤ 1 cm</span></div>
+<div class="plots">
+{{ range $i,$seed := slice 1 728 }}
+<div class="plot {{ if eq $i 0 }}selected{{ end }}" data-sample="{{ $seed }}">
+<div class="top"><span>种子 {{ $seed }}</span><strong class="ok"></strong></div>
+<canvas width="768" height="666" role="img"></canvas>
+<label class="slider">扩展尝试<input type="range" min="0" aria-label="种子 {{ $seed }} 的扩展尝试次数"><output></output></label>
+<span class="minor"></span>
+</div>
+{{ end }}
+</div>
+<div class="row views" role="group" aria-label="切换搜索树与首次连通的路径"><button aria-pressed="true">搜索树</button><button aria-pressed="false">叠加路径</button><button aria-pressed="false">只看路径</button></div>
+</div>
+<script>
+(()=>{
+{{ readFile "content/posts/motion-planning/planner.js" | safeJS }}
+const root=document.getElementById('mp-branches'),select=s=>[...root.querySelectorAll(s)];
+const tabs=select('.branch-tabs button'),buttons=select('.views button'),plots=select('.plot');
+const m=MotionLab,W=384,H=333,X=q=>42+(q[0]+45)*2,Y=q=>17+(120-q[1])*1.17;
+let mode=0,colors,ink,fog,hot;
+const bg=document.createElement('canvas');bg.width=W*2;bg.height=H*2;
+const ctx=bg.getContext('2d');ctx.scale(2,2);
+function line(c,x,y,u,v){c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.stroke()}
+const mask=document.createElement('canvas');mask.width=320;mask.height=281;
+const grid=mask.getContext('2d');
+for(let i=0;i<320;i++)for(let j=0;j<281;j++)
+ if(m.gap([-45+(i+.5)/2,120-(j+.5)/1.17])<=1)grid.fillRect(i,j,1,1);
+function background(){
+ const css=getComputedStyle(root),get=k=>css.getPropertyValue('--'+k).trim();
+ colors=[get('sea'),get('blue')];ink=css.color;fog=get('fog');hot=get('hot');
+ ctx.clearRect(0,0,W,H);ctx.drawImage(mask,42,17);
+ ctx.globalCompositeOperation='source-in';ctx.fillStyle=get('warn');ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation='source-over';
+ ctx.fillStyle=get('dim');ctx.font='15px system-ui';ctx.textAlign='center';ctx.strokeStyle=ctx.fillStyle+'44';ctx.lineWidth=.8;
+ for(let a=-45;a<=115;a+=40){const x=X([a]);line(ctx,x,17,x,297.8);ctx.fillText(a,x,315)}
+ ctx.textAlign='right';for(let a=-120;a<=120;a+=60){const y=Y([0,a]);line(ctx,42,y,362,y);ctx.fillText(a,36,y+4)}
+ ctx.textAlign='center';ctx.fillText('肩角 (°)',202,330);ctx.fillText('肘角 (°)',76,13);
+}
+function press(list,k){list.forEach((b,i)=>b.setAttribute('aria-pressed',i===k))}
+tabs.forEach((b,k)=>b.onclick=()=>{press(tabs,k);plots.forEach((v,i)=>v.classList.toggle('selected',i===k))});
+const charts=plots.map(panel=>{
+ const r=m.plan(Number(panel.dataset.sample)),slider=panel.querySelector('input'),canvas=panel.querySelector('canvas'),c=canvas.getContext('2d');
+ slider.max=r.events.length;slider.value=slider.max;
+ c.scale(2,2);c.lineCap='round';
+ function dot(q,r,fill,stroke,w){c.beginPath();c.arc(X(q),Y(q),r,0,2*Math.PI);c.fillStyle=fill;c.fill();c.strokeStyle=stroke;c.lineWidth=w;c.stroke()}
+ function draw(){
+  const n=Number(slider.value),end=n===r.events.length;
+  const edges=r.events.slice(0,n).filter(e=>e.ok),children=new Map();
+  for(const e of edges)children.set(e.a,(children.get(e.a)||0)+1);
+  const forks=[...children].filter(([q,v])=>v>=2).map(e=>e[0]);
+  const count=forks.length+' 个分叉点';
+  const note='树上共 '+edges.length+' 条边'+(end?'，首次连通路径占 '+(r.path.length-1)+' 条':'，两棵树尚未连通');
+  panel.querySelector('strong').textContent=count;
+  panel.querySelector('output').textContent=n+' / '+r.events.length;
+  panel.querySelector('.minor').textContent=note;
+  canvas.setAttribute('aria-label','横轴为肩角，纵轴为肘角。'+buttons[mode].textContent+'，'+count+'，'+note);
+  c.clearRect(0,0,W,H);c.drawImage(bg,0,0,W,H);
+  if(mode<2){
+   c.globalAlpha=mode ? .42 : 1;
+   for(const e of edges){c.strokeStyle=colors[e.side];c.lineWidth=2.8;line(c,X(e.a),Y(e.a),X(e.b),Y(e.b))}
+   for(const e of edges)dot(e.b,3.6,colors[e.side],fog,1);
+   c.globalAlpha=1;
+  }
+  if(mode&&end){
+   c.strokeStyle=ink;c.lineWidth=3.6;
+   r.path.slice(1).forEach((q,j)=>line(c,X(r.path[j]),Y(r.path[j]),X(q),Y(q)));
+   for(const q of r.path)dot(q,3.5,ink,fog,1)
+  }
+  for(const [j,q] of [m.A,m.B].entries()){
+   dot(q,5,colors[j],fog,1.4);c.fillStyle=colors[j];c.font='bold 17px system-ui';c.textAlign='center';c.fillText(j?'B':'A',X(q),Y(q)+(j?24:-13))
+  }
+  if(mode<2)for(const q of forks)dot(q,7.3,'transparent',hot,2.6);
+ }
+ slider.oninput=()=>{if(mode)buttons[0].click();else draw()};
+ return {slider,draw};
+});
+buttons.forEach((b,k)=>b.onclick=()=>{mode=k;press(buttons,k);for(const t of charts){if(k)t.slider.value=t.slider.max;t.draw()}});
+function refresh(){background();charts.forEach(t=>t.draw())}
+const watch=new MutationObserver(refresh);
+for(const n of [document.documentElement,document.body])watch.observe(n,{attributes:true,attributeFilter:['class','data-theme']});
+refresh();
+})();
+</script>
