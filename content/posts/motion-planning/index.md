@@ -1,6 +1,7 @@
 +++
 title = 'VLA 时代的机器人运动规划'
 description = '同一段动作，立柱移近 1 厘米，机械臂还能照原样走吗？从 VLA 的动作输出和规划器的场景信息出发，在两关节机械臂上验证间隙，运行 RRT-Connect，再给路径分配时间。'
+summary = '立柱移近 1 厘米，机械臂还能照着 VLA 给出的动作走吗？用一台双关节机械臂演示碰撞检查、RRT-Connect 双树搜索和轨迹时间分配。'
 date = 2026-12-26T20:30:00+08:00
 draft = false
 ShowToc = false
