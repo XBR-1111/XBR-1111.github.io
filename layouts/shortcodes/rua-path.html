@@ -1,0 +1,21 @@
+<style>
+#rua-path svg{max-width:460px}
+#rua-path .status{min-height:4.3em}
+#rua-path .row button{font-size:14px}
+</style>
+<div class="rua" id="rua-path" role="group" aria-label="比较遥操作轨迹的两种分段">
+<div class="top">同一段遥操作 · 俯视图<small>固定高度，忽略夹爪尺寸</small></div>
+<svg viewBox="0 0 340 184" role="img" aria-labelledby="rua-path-title rua-path-desc"><title id="rua-path-title">遗漏拐点时，直线插值会穿过立柱</title><desc id="rua-path-desc">蓝色采样点沿梯形的三条边绕开橙色立柱。保留两个拐点可以复现绕行，只留起点和终点将穿过立柱。</desc>
+<path d="M36 131L100 43H240L304 131" fill="none" stroke="var(--blue)" stroke-dasharray=".1 10.8" stroke-linecap="round" stroke-width="5"/>
+<circle cx="170" cy="131" r="34" fill="var(--warn)" stroke="var(--hot)" stroke-width="1.5"/>
+<g font-size="15" fill="var(--primary)" text-anchor="middle"><text x="170" y="25" fill="var(--blue)">原始采样点</text><text x="170" y="120">立柱</text><text x="36" y="159">起点</text><text x="304" y="159">2 号</text></g>
+<path d="M36 131H304" stroke="var(--hot)" stroke-width="3" fill="none" id="rua-recon"/>
+<g stroke="var(--primary)" stroke-width="2" fill="var(--entry)"><circle cx="36" cy="131" r="6"/><circle cx="304" cy="131" r="6"/><g id="rua-via" opacity="0"><circle cx="100" cy="43" r="6"/><circle cx="240" cy="43" r="6"/></g></g>
+</svg>
+<div class="row"><button aria-pressed="true">只留首尾</button><button aria-pressed="false">保留两个拐点</button></div>
+<div class="status" aria-live="polite">只发一个终点，执行器按直线插值。橙线穿过立柱，虽然终点完全正确。</div>
+</div>
+<script>
+(function(){const e=document.getElementById('rua-path'),p=e.querySelector('#rua-recon'),bs=e.querySelectorAll('button');
+bs.forEach((b,i)=>b.onclick=()=>{bs.forEach(btn=>btn.setAttribute('aria-pressed',btn===b));p.setAttribute('d',i?'M36 131L100 43H240L304 131':'M36 131H304');p.setAttribute('stroke',i?'var(--sea)':'var(--hot)');e.querySelector('#rua-via').setAttribute('opacity',i?1:0);e.querySelector('.status').textContent=i?'把两个拐点也作为目标，分三段直线执行。绿色轨迹保留了示范中绕开立柱的动作。':'只发一个终点，执行器按直线插值。橙线穿过立柱，虽然终点完全正确。'})})();
+</script>

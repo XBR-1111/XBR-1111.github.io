@@ -1,0 +1,22 @@
+<style>
+#rua-farm .phase{background:var(--fog);padding:9px 12px;border-radius:7px;position:relative;display:grid;grid-template-columns:7.2em 1fr;align-items:center;gap:6px}
+#rua-farm .phase b{color:var(--blue)}
+#rua-farm .phase:last-of-type b{color:var(--sea)}
+#rua-farm .phase span{font-size:14px}
+#rua-farm .down{display:flex;align-items:center;justify-content:center;height:25px;color:var(--sea)}
+#rua-farm .down:after{content:"";height:14px;width:14px;background:currentColor;clip-path:polygon(43% 0,57% 0,57% 72%,89% 40%,100% 51%,50% 100%,0 51%,11% 40%,43% 72%)}
+#rua-farm .top{margin-bottom:10px}
+@media(max-width:500px){#rua-farm .phase{display:block;padding:8px}#rua-farm .phase b{display:block;margin-bottom:2px}}
+</style>
+<div class="rua" id="rua-farm" role="figure" aria-label="从数据需求到真机评测的五步流程">
+<div class="top">一条训练轨迹从哪里来？<small>按 DataFarm 方法整理</small></div>
+<div class="phase"><b>提出数据需求</b><span>给出任务、标定记录和回合数。</span></div>
+<div class="down" aria-hidden="true"></div>
+<div class="phase"><b>智能体编程</b><span>搭建仿真场景，编写控制程序和成功判据。</span></div>
+<div class="down" aria-hidden="true"></div>
+<div class="phase"><b>仿真与渲染</b><span>仿真器记录动作，视频模型生成与动作对应的多视角画面。</span></div>
+<div class="down" aria-hidden="true"></div>
+<div class="phase"><b>独立审核</b><span>审核程序和每条示范，筛出可用样本。</span></div>
+<div class="down" aria-hidden="true"></div>
+<div class="phase"><b>训练与真机评测</b><span>训练策略，换桌布和灯光再测。</span></div>
+</div>

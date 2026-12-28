@@ -1,0 +1,38 @@
+<style>
+#rua-log .track{position:relative;height:118px;margin:4px 24px 8px}
+#rua-log .track i{position:absolute;top:47px;height:2px;background:var(--dim);width:100%;left:0}
+#rua-log .track span{position:absolute;white-space:nowrap;top:53px;transform:translateX(-50%);color:var(--dim);font-size:13px}
+#rua-log .track span:before{display:block;content:"";height:6px;width:1px;background:var(--dim);margin:-6px auto 2px}
+#rua-log .track b{position:absolute;transform:translateX(-50%);white-space:nowrap;line-height:1.3;font-size:14px}
+#rua-log .track b:first-of-type{top:5px;color:var(--sea)}
+#rua-log .track b:last-of-type{bottom:0;color:var(--hot)}
+#rua-log .track b:after{content:"";width:10px;height:10px;border-radius:50%;background:currentColor;position:absolute;left:calc(50% - 5px);top:32px;box-shadow:0 -10px 0 -3px currentColor}
+#rua-log .track b:last-of-type:after{top:-22px;box-shadow:0 -8px 0 -3px currentColor}
+#rua-log .entryline{display:grid;grid-template-columns:3em 1fr;gap:7px;margin:5px 0}
+#rua-log .entryline b{color:var(--dim)}
+#rua-log .status{min-height:6em}
+</style>
+<div class="rua" id="rua-log" role="group" aria-label="抓取教学日志">
+<div class="top">2 号积木 · 横坐标（厘米）<span class="ok" id="rua-step">1 / 5</span></div>
+<div class="track" aria-hidden="true"><i></i><span style="left:0">10</span><span style="left:25%">20</span><span style="left:50%">30</span><span style="left:75%">40</span><span style="left:100%">50</span><b style="left:25%">夹爪 20</b><b style="left:50%">积木 30</b></div>
+<div aria-live="polite">
+<div class="entryline"><b>指令</b><span>拍照，读取夹爪位置。</span></div>
+<div class="entryline"><b>回执</b><span>夹爪在 20，积木在 30。</span></div>
+<div class="status">夹爪在积木左边 10 厘米。下一步先移动到积木上方。</div></div>
+<div class="row"><button disabled>上一步</button><button class="go">下一步</button><button>自动回放</button></div>
+</div>
+<script>
+(function(){
+const el=document.getElementById('rua-log'),[back,next,play]=el.querySelectorAll('button'),fields=el.querySelectorAll('.entryline span'),markers=el.querySelectorAll('.track b');
+const steps=[
+[20,30,'拍照，读取夹爪位置。','夹爪在 20，积木在 30。','夹爪在积木左边 10 厘米。下一步先移动到积木上方。'],
+[30,40,'移到 30，下降并闭合。','夹爪到达 30，闭合完成。','积木已被挪到 40。图中橙点表示实际位置，旧照片里它还在 30。此时尚未核验抓取。'],
+[30,40,'抬升，查看侧面相机。','手在 30，积木仍在桌面上，横坐标为 40。','抓空了。取消送往盒子的动作，在高处张开夹爪，重新定位积木。'],
+[40,40,'检查路径，移到 40 上方，再拍照。','夹爪和积木的横坐标都是 40。','对准了。再确认另一水平方向和抓取高度，才能下降。'],
+[40,40,'下降、闭合、试抬，再拍照。','两者都在 40，积木随夹爪升高。','和上一步相比，变化的是高度。确认积木离桌以后，再送往盒子。']];
+let index=0,timer=null;
+function stop(){clearInterval(timer);timer=null;play.textContent='自动回放'}
+function render(n){index=n;const f=steps[n];markers.forEach((m,j)=>{m.style.left=(f[j]-10)*2.5+'%';m.textContent=(j?'积木 ':'夹爪 ')+f[j];fields[j].textContent=f[j+2]});el.querySelector('.status').textContent=f[4];el.querySelector('#rua-step').textContent=(n+1)+' / 5';back.disabled=n===0;next.disabled=n===4;if(n===4)stop()}
+back.onclick=()=>{stop();render(index-1)};next.onclick=()=>{stop();render(index+1)};play.onclick=()=>{if(timer){stop();return}render(0);play.textContent='暂停';timer=setInterval(()=>render(index+1),3300)}
+})();
+</script>

@@ -1,0 +1,117 @@
+<style>
+.rua{--sea:#097668;--blue:#345fae;--hot:#b44220;--wash:#eff6f3;--fog:#f5f7fa;--warn:#f6d2c1;--dim:#536273;color:var(--primary);font-size:15px;line-height:1.52;border:1px solid var(--border);background:var(--entry);border-radius:13px;padding:14px;margin:22px 0;box-sizing:border-box;font-variant-numeric:tabular-nums}
+body.dark .rua,[data-theme=dark] .rua{--sea:#5ed6ba;--blue:#91b8ff;--hot:#ff9d75;--wash:#1d3533;--fog:#252831;--warn:#6d382d;--dim:#bfc9d5}
+.rua *{box-sizing:border-box}
+.rua .top,.rua .row,.rua .slider{display:flex;align-items:center;gap:7px;justify-content:space-between}
+.rua .row,.rua .slider{margin-top:10px}
+.rua .top{font-weight:700;line-height:1.4}
+.rua .top small,.rua .minor{font-weight:400;color:var(--dim);font-size:13px}
+.rua button,.rua select{color:var(--primary);font-size:14px;font-weight:600;line-height:1.35;background:var(--entry);border-radius:7px;border:1px solid var(--border);padding:8px 3px;cursor:pointer;min-height:39px;flex:1;font-family:inherit}
+.rua button[aria-pressed=true],.rua .go{background:var(--wash);border-color:var(--sea);color:var(--sea)}
+.rua button:hover,.rua button:focus-visible{border-color:var(--sea)}
+.rua button:disabled{opacity:.5;cursor:default}
+.rua .slider{font-size:14px}
+.rua input[type=range]{flex:1;min-width:44px;accent-color:var(--sea);height:26px;margin:0 3px}
+.rua .status{margin-top:10px;background:var(--fog);padding:8px 11px;border-radius:7px;font-size:14px}
+.rua .ok{color:var(--sea)}.rua .bad{color:var(--hot)}
+.rua svg{display:block;width:100%;font-family:inherit;margin:0 auto;color:inherit}
+.ruanav{font-size:.9em;line-height:1.6;margin:30px 0}
+.ruanav #TableOfContents>ul{list-style:none;padding:0}
+.ruanav #TableOfContents>ul>li{margin:14px 0}
+.ruanav #TableOfContents>ul>li>a{font-weight:bold}
+.ruanav #TableOfContents ul ul{padding-left:1.5em}
+.ruanav summary{cursor:pointer}
+@media(max-width:550px){
+.rua{padding:10px;font-size:14px}.rua .top small{font-size:12px}.rua .labels,.rua .row{gap:5px}
+.rua .labels button{font-size:13px;padding:5px 1px}.rua .labels b{font-size:12px}
+.rua .status{padding:7px 8px}
+}
+@media(max-width:380px){.rua .top small{display:none}.rua button,.rua select,.rua .slider{font-size:13px}.rua .labels button{font-size:12px}.rua .labels b{font-size:11px}}
+
+.post-single:has(#rua-hero) .post-description{display:none}
+.post-single:has(#rua-hero) .post-header{margin:10px 0 16px}
+.post-single:has(#rua-hero) .post-title{font-size:clamp(26px,5.8vw,36px);line-height:1.28}
+.post-single:has(#rua-hero) .post-title .entry-hint svg{width:21px;height:21px}
+#rua-hero{margin-top:12px}
+@media(max-width:790px){
+ .post-content:has(#rua-hero) table{font-size:14px;line-height:1.55;white-space:normal;width:100%;table-layout:fixed;display:table}
+ .post-content:has(#rua-hero) #axes+p+table th:first-child{width:70px}
+ .post-content:has(#rua-hero) table :is(th,td){padding:7px 5px;overflow-wrap:anywhere;min-width:0;white-space:normal}
+ .post-single:has(#rua-hero) .breadcrumbs{display:none}
+}
+@media(max-height:675px){
+ .post-single:has(#rua-hero) .breadcrumbs{display:none}
+ .post-single:has(#rua-hero) .post-header{margin:0 0 10px}
+ .post-single:has(#rua-hero) .post-title{font-size:clamp(25px,5.8vw,31px)}
+ .rua{padding:10px}.rua .status{padding:5px 8px;margin-top:6px}
+ .rua .row,.rua .slider{margin-top:5px}
+
+}
+
+
+.rua .status{line-height:1.5}
+.rua .status b{color:var(--sea)}
+.rua .row button:focus-visible{outline:2px solid var(--blue)}
+.rua .row button{min-width:0}
+@media(max-width:395px){.rua .dual strong,.rua .dual .verdict{font-size:12px}.rua .row button{font-size:13px;padding:6px 0}}
+body.rua-reading .top-link{visibility:hidden!important}
+@media(max-height:680px), (max-width:420px){
+.post-single:has(#rua-hero) .post-content>p:first-child{margin:0 0 10px;line-height:1.6}
+.post-single:has(#rua-hero) .post-header{margin-bottom:9px}
+#rua-hero{margin-top:8px}
+}
+@media(max-width:360px) and (max-height:620px){
+.post-single:has(#rua-hero) .post-title{font-size:23px}
+#rua-hero .top{display:none}
+}
+#rua-hero .row{margin:0 0 7px}
+#rua-hero .board{background:var(--fog);border-radius:8px}
+#rua-hero svg{max-width:475px}
+#rua-hero .status{background:none;margin:6px 0 0;padding:0;text-align:center}
+#rua-hero .blk text{fill:white;font-weight:700;font-size:14px;text-anchor:middle}
+#rua-hero .blk rect{fill:none;stroke:var(--primary);stroke-width:1.6;opacity:0}
+#rua-hero .chosen rect{opacity:1}
+#rua-hero [data-c="红"]{color:#bc4036}
+#rua-hero [data-c="蓝"]{color:#2763bb}
+#rua-hero [data-c="绿"]{color:#10805e}
+#rua-hero .row button{white-space:nowrap}
+@media(max-height:710px){#rua-hero svg{max-width:368px}}
+@media(max-height:585px){#rua-hero svg{max-width:320px}}
+@media(max-width:365px){#rua-hero .row button{font-size:12px}#rua-hero .status{font-size:13px}}
+</style>
+<div class="rua" id="rua-hero" role="group" aria-label="切换分拣任务，比较相同桌面下的选取结果">
+<div class="row"><button>全选红色</button><button>数量最少</button><button aria-pressed="true">订单 A</button><button>订单 B</button></div>
+<div class="board">
+<svg viewBox="0 0 322 124" role="img" aria-labelledby="rua-scene-title rua-scene-desc">
+<title id="rua-scene-title">同一桌积木，不同分拣任务</title><desc id="rua-scene-desc">左边是固定的三块红积木、两块蓝积木、两块绿积木，右边展示按规则选出的目标。</desc>
+<defs><g id="rua-brick"><path fill="currentColor" d="M-14 -9L-7 -15H14V8L7 14H-14Z"/><path fill="#fff" opacity=".3" d="M-14 -9L-7 -15H14L7 -9Z"/><path fill="black" opacity=".2" d="M7 -9L14 -15V8L7 14Z"/></g></defs>
+<g fill="var(--dim)" font-size="14" font-weight="600" text-anchor="middle"><text x="90" y="21">相机画面</text><text x="253" y="21">应放进盒子</text></g>
+<rect x="9" y="30" rx="7" width="162" height="85" stroke="var(--border)" fill="var(--entry)"/>
+<rect x="196" y="30" rx="7" width="114" height="85" stroke="var(--sea)" stroke-dasharray="4 3" fill="var(--wash)"/>
+<path d="M176 72H191M185 66L191 72L185 78" fill="none" stroke="var(--sea)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="tiles"></g><g class="selected"></g>
+</svg>
+</div>
+<div class="status" aria-live="polite">订单 A 要 1 块红色，选 1 号。</div>
+</div>
+<script>
+(function(){
+window.addEventListener("DOMContentLoaded",()=>{
+const obs=new IntersectionObserver(entries=>{for(const x of entries)x.target.classList.toggle("rua-in-view",x.isIntersecting);document.body.classList.toggle("rua-reading",!!document.querySelector(".rua-in-view"))});
+document.querySelectorAll(".rua,.post-content table").forEach(node=>obs.observe(node))
+});
+const root=document.getElementById('rua-hero'),tiles=root.querySelector('.tiles'),result=root.querySelector('.selected'),btns=root.querySelectorAll('button'),colors=['红','蓝','绿','红','蓝','绿','红'];
+function block(i,x,y){let g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('transform','translate('+x+' '+y+')');g.setAttribute('class','blk');g.dataset.c=colors[i];g.innerHTML='<rect x="-17" y="-18" width="34" height="35" rx="6"/><use href="#rua-brick"/><text x="-3.5" y="8">'+(i+1)+'</text>';return g}
+colors.forEach((_,i)=>tiles.appendChild(block(i, i<4?33+i*38:52+(i-4)*38,i<4?53:93)));
+function show(k){
+const bucket=c=>colors.map((v,i)=>v===c?i:-1).filter(i=>i>=0);
+const least=['蓝','红','绿'].sort((a,b)=>bucket(a).length-bucket(b).length)[0];
+const targets=[bucket('红'),bucket(least),bucket('红').slice(0,1),bucket('蓝').slice(0,1)][k];
+btns.forEach((b,i)=>b.setAttribute('aria-pressed',i===k));
+Array.from(tiles.children).forEach((g,i)=>g.classList.toggle('chosen',targets.includes(i)));
+result.replaceChildren(...targets.map((i,j)=>block(i,253+(j-(targets.length-1)/2)*35,72)));
+root.querySelector('.status').textContent=['红色全部入盒，选 1、4、7 号。','蓝绿并列最少，蓝色优先，选 2、5 号。','订单 A 要 1 块红色，选 1 号。','订单 B 要 1 块蓝色，选 2 号。'][k];
+}
+btns.forEach((btn,k)=>btn.onclick=()=>show(k));show(2)
+})();
+</script>

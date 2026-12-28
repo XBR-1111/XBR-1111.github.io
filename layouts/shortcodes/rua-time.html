@@ -1,0 +1,40 @@
+<style>
+#rua-time .legend{margin-top:10px;font-size:13px;display:flex;gap:16px}
+#rua-time .legend span:before{content:"";display:inline-block;border-radius:2px;background:var(--blue);width:12px;height:10px;margin-right:5px}
+#rua-time .legend span+span:before{background:var(--sea)}
+#rua-time .strip{position:relative;display:flex;justify-content:space-between;align-items:center;height:39px;padding-bottom:19px;margin-top:9px;font-size:14px}
+#rua-time .strip:after{content:"";position:absolute;bottom:0;left:0;right:0;background:var(--fog);height:16px;border-radius:3px}
+#rua-time .strip i{position:absolute;height:7px;background:var(--blue);bottom:9px;z-index:1;border-right:1px solid var(--entry);border-radius:2px}
+#rua-time .strip i.act{background:var(--sea);bottom:0}
+#rua-time .strip b{font-weight:600}
+#rua-time .ruler{font-size:12px;display:flex;justify-content:space-between;color:var(--dim);margin:3px 0 8px}
+#rua-time output{min-width:3.5em}
+</style>
+<div class="rua" id="rua-time" role="group" aria-label="比较四种调度方式下三段动作的总用时">
+<div class="top">三段动作，每段 1 秒<small>假设算例 · 同一时间轴</small></div>
+<label class="slider">每次决策用时<input type="range" min="1" max="20" step="1" value="8" aria-label="每次决策用时，单位为十分之一秒"><output>0.8 秒</output></label>
+<div class="legend"><span>模型决策</span><span>执行动作</span></div>
+<div class="strip"><span>每段开始前问一次</span><b>5.4 秒</b></div>
+<div class="strip"><span>执行时准备下一段</span><b>3.8 秒</b></div>
+<div class="strip"><span>运行写好的程序</span><b>3.0 秒</b></div>
+<div class="strip"><span>一次派给 VLA</span><b>3.8 秒</b></div>
+<div class="ruler"><span>0</span><span>3</span><span>6</span><span>9 秒</span></div>
+<div class="status" aria-live="polite">每段执行期间能容纳下一次决策。异步方案只需在开头等待 0.8 秒。</div>
+</div>
+<script>
+(function(){
+const e=document.getElementById('rua-time'),r=e.querySelector('input'),rows=e.querySelectorAll('.strip');
+function draw(){const d=r.value/10,gap=Math.max(1,d),fmt=v=>v.toFixed(1)+' 秒';e.querySelector('output').textContent=fmt(d);r.setAttribute('aria-valuetext',fmt(d));
+rows.forEach((row,i)=>{row.querySelectorAll('i').forEach(x=>x.remove());
+function seg(start,len,act){const x=document.createElement('i');x.style.left=start*100/9+'%';x.style.width=len*100/9+'%';if(act)x.className='act';row.append(x)}
+for(let j=0;j<3;j++){
+if(i===0)seg(j*(1+d),d,false);
+if(i===1)seg(j?d+(j-1)*gap:0,d,false);
+if(i===3&&!j)seg(0,d,false);
+seg([d+j*(1+d),d+j*gap,j,d+j][i],1,true)
+}
+row.querySelector('b').textContent=fmt([3*(1+d),d+2*gap+1,3,d+3][i])
+});e.querySelector('.status').textContent=d<=1?'每段执行期间能容纳下一次决策。异步方案只需在开头等待 '+fmt(d)+'。':'一次决策比一段动作长。异步方案除了开头等待，两次衔接各要再等 '+fmt(d-1)+'。'}
+r.oninput=draw;draw()
+})();
+</script>
