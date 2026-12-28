@@ -1,0 +1,24 @@
+<style>
+#rd-mix .mline{margin-top:10px}
+#rd-mix .meter{position:relative;height:12px}
+#rd-mix .meter i{background:var(--sea)}
+#rd-mix .meter:after{position:absolute;content:"";top:0;height:100%;left:var(--base);border-right:3px solid var(--hot)}
+#rd-mix .row{display:grid;grid-template-columns:repeat(4,1fr)}
+@media(max-width:490px){#rd-mix .row{grid-template-columns:1fr 1fr}}
+</style>
+<div class="rd" id="rd-mix">
+<div class="top">一万次抽样，怎么分？<small>合成数据 · 有放回</small></div>
+<div class="row">{{ range (slice "全库均匀" "四组均衡" "平方根配比" "优先纠偏") }}<button aria-pressed="false">{{ . }}</button>{{ end }}</div>
+<div class="explain"><b class="bad">竖线</b> 为库存占比，<b class="ok">色条</b> 为抽样占比。右侧是期望抽数。</div>
+<div aria-live="polite">
+{{ range (slice "演示 · 6,500" "常规 · 2,500" "自主恢复 · 700" "人工纠偏 · 300") }}
+<div class="mline">{{ . }}<output></output></div><div class="meter"><i></i></div>
+{{ end }}
+<div class="status"></div></div></div>
+<script>
+(()=>{let root=document.getElementById('rd-mix'),btn=root.querySelectorAll('button'),base=[65,25,7,3];
+function redraw(k){let v=[base,[1,1,1,1],base.map(Math.sqrt),[35,15,30,20]][k],p=v.map(x=>x/v.reduce((a,b)=>a+b,0));
+btn.forEach((b,i)=>b.setAttribute('aria-pressed',i===k));p.forEach((x,i)=>{let m=root.querySelectorAll('.meter')[i];m.style.setProperty('--base',base[i]+'%');m.firstElementChild.style.width=100*x+'%';root.querySelectorAll('output')[i].textContent=(x*100).toFixed(1)+'% · '+Math.round(10000*x)+' 次'});
+root.querySelector('.status').textContent='每条纠偏样本平均抽到 '+(10000*p[3]/300).toFixed(2)+' 次。预计见过 '+(300*(1-Math.pow(1-p[3]/300,10000))).toFixed(1)+' 条不同的纠偏样本，库里共 300 条。'}
+btn.forEach((b,i)=>b.onclick=()=>redraw(i));redraw(3)})();
+</script>

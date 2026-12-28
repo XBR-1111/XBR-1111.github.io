@@ -1,0 +1,50 @@
+<style>
+#rd-library .mhead,#rd-library summary{display:grid;align-items:center;grid-template-columns:46% 19% 35%;font-size:14px;padding:7px 2px;line-height:1.38}
+#rd-library .mhead{color:var(--dim);border-bottom:1px solid var(--border);margin-top:8px;font-size:13px}
+#rd-library details{border-bottom:1px solid var(--border);margin:0;padding:0;background:none}
+#rd-library summary{cursor:pointer;min-height:42px}
+#rd-library summary::-webkit-details-marker{display:none}
+#rd-library summary span:first-child{color:var(--sea);font-weight:650;overflow-wrap:anywhere;padding-right:5px}
+#rd-library summary span:first-child:before{content:'＋ ';font-weight:500}
+#rd-library details[open] summary span:first-child:before{content:'− '}
+#rd-library small{color:var(--dim);font-weight:400;font-size:12px}
+#rd-library details div{background:var(--wash);padding:8px;font-size:14px}
+#rd-library select{padding:6px;max-width:60%}
+#rd-library textarea{display:block;width:100%;font-size:14px;color:var(--primary);background:var(--wash)}
+#rd-library [hidden]{display:none!important}
+@media(max-width:495px){#rd-library small{display:block;padding-left:1.3em}#rd-library .mhead,#rd-library summary{font-size:13px;grid-template-columns:45% 21% 34%}}
+</style>
+<div class="rd" id="rd-library">
+<div class="top">论文对照表<small>展开查看使用条件</small></div>
+<div class="row"><select aria-label="按方向筛选"><option>全部方向</option><option>专家与干预</option><option>行为与进度</option><option>信息与覆盖</option><option>目标相关性</option><option>数据归因</option><option>混合采样</option></select><button class="copy">复制 Markdown</button></div>
+<div class="mhead"><span>方法 / 年份</span><span>粒度</span><span>主要信号</span></div>
+<details data-route="1"><summary><span>DAgger <small>2011</small></span><span>访问状态</span><span>专家标注</span></summary><div><a href="https://proceedings.mlr.press/v15/ross11a.html">DAgger 原文 ↗</a><br>参考数据　要请专家回答访问状态<br>策略依赖　需当前策略<br>运行要求　需运行采集</div></details>
+<details data-route="1"><summary><span>HG-DAgger <small>2018/19</small></span><span>接管段</span><span>人决定接管</span></summary><div><a href="https://arxiv.org/abs/1810.02890">HG-DAgger 原文 ↗</a><br>参考数据　在线人工监督<br>策略依赖　需当前策略<br>运行要求　需运行采集</div></details>
+<details data-route="1"><summary><span>IWR <small>2020/21</small></span><span>单步</span><span>干预标记</span></summary><div><a href="https://arxiv.org/abs/2012.06733">IWR 原文 ↗</a><br>参考数据　需初始示范和接管轨迹<br>策略依赖　按日志加权<br>运行要求　已有日志时不需</div></details>
+<details data-route="1"><summary><span>ILEED <small>2022</small></span><span>单步</span><span>分状态的专长</span></summary><div><a href="https://proceedings.mlr.press/v162/beliaev22a.html">ILEED 原文 ↗</a><br>参考数据　需示范者身份，无需另备优质集<br>策略依赖　联合训练<br>运行要求　不需</div></details>
+<details data-route="1"><summary><span>DWBC <small>2022</small></span><span>单步</span><span>专家判别</span></summary><div><a href="https://proceedings.mlr.press/v162/xu22l.html">DWBC 原文 ↗</a><br>参考数据　需专家与未标数据<br>策略依赖　与判别器联合训练<br>运行要求　不需</div></details>
+<details data-route="1"><summary><span>Sirius <small>2022/23</small></span><span>单步</span><span>接管时序</span></summary><div><a href="https://arxiv.org/abs/2211.08416">Sirius 原文 ↗</a><br>参考数据　需示范和接管边界<br>策略依赖　按日志加权<br>运行要求　已有日志时不需</div></details>
+<details data-route="2"><summary><span>Data Quality in IL <small>2023</small></span><span>理论</span><span>动作偏差与转移噪声</span></summary><div><a href="https://arxiv.org/abs/2306.02437">Data Quality in IL 原文 ↗</a><br>参考数据　理论中的期望行为<br>策略依赖　分析框架<br>运行要求　非筛选算法</div></details>
+<details data-route="4"><summary><span>Behavior Retrieval <small>2023</small></span><span>单步</span><span>状态动作近邻</span></summary><div><a href="https://arxiv.org/abs/2304.08742">Behavior Retrieval 原文 ↗</a><br>参考数据　需目标示范<br>策略依赖　用独立表示<br>运行要求　不需</div></details>
+<details data-route="4"><summary><span>FlowRetrieval <small>2024</small></span><span>片段</span><span>运动相似度</span></summary><div><a href="https://arxiv.org/abs/2408.16944">FlowRetrieval 原文 ↗</a><br>参考数据　需目标示范<br>策略依赖　检索用运动表示<br>运行要求　不需</div></details>
+<details data-route="3"><summary><span>Data Scaling Laws <small>2024/25</small></span><span>数据集</span><span>环境与物体覆盖</span></summary><div><a href="https://arxiv.org/abs/2410.18647">Data Scaling Laws 原文 ↗</a><br>参考数据　需受控分组<br>策略依赖　训练策略比较泛化<br>运行要求　需运行评测</div></details>
+<details data-route="6"><summary><span>Re-Mix <small>2024/25</small></span><span>数据域</span><span>超额损失</span></summary><div><a href="https://proceedings.mlr.press/v270/hejna25a.html">Re-Mix 原文 ↗</a><br>参考数据　需参考模型，非独立优质集<br>策略依赖　训练代理策略<br>运行要求　不需</div></details>
+<details data-route="4"><summary><span>What Matters <small>2025</small></span><span>数据集</span><span>机位与空间布局</span></summary><div><a href="https://arxiv.org/abs/2506.13536">What Matters 原文 ↗</a><br>参考数据　仿真中控制数据组成<br>策略依赖　训练不同策略对照<br>运行要求　仿真运行评测</div></details>
+<details data-route="3"><summary><span>DemInf <small>2025</small></span><span>回合</span><span>互信息贡献</span></summary><div><a href="https://arxiv.org/abs/2502.08623">DemInf 原文 ↗</a><br>参考数据　无需优质参照<br>策略依赖　用状态和动作编码器<br>运行要求　不需</div></details>
+<details data-route="23"><summary><span>SCIZOR <small>2025</small></span><span>单步</span><span>进度与近重复</span></summary><div><a href="https://arxiv.org/abs/2505.22626">SCIZOR 原文 ↗</a><br>参考数据　无需优质参照<br>策略依赖　用时间预测器与表示<br>运行要求　不需</div></details>
+<details data-route="2"><summary><span>SARM <small>2025/26</small></span><span>阶段/帧</span><span>阶段内进度</span></summary><div><a href="https://arxiv.org/abs/2509.25358">SARM 原文 ↗</a><br>参考数据　示范与阶段监督<br>策略依赖　用奖励模型<br>运行要求　评分不需</div></details>
+<details data-route="5"><summary><span>DataMIL <small>2025</small></span><span>样本组</span><span>目标验证损失</span></summary><div><a href="https://arxiv.org/abs/2505.09603">DataMIL 原文 ↗</a><br>参考数据　需目标任务数据<br>策略依赖　需估值训练<br>运行要求　离线评分不需</div></details>
+<details data-route="5"><summary><span>CUPID <small>2025</small></span><span>示范</span><span>预期回报影响</span></summary><div><a href="https://arxiv.org/abs/2506.19121">CUPID 原文 ↗</a><br>参考数据　不依赖独立的优质参照<br>策略依赖　需当前策略<br>运行要求　需运行估值</div></details>
+<details data-route="3"><summary><span>FAKTUAL <small>2026</small></span><span>子集</span><span>轨迹核熵</span></summary><div><a href="https://arxiv.org/abs/2603.11634">FAKTUAL 原文 ↗</a><br>参考数据　无需优质参照<br>策略依赖　无需策略<br>运行要求　不需</div></details>
+<details data-route="2"><summary><span>SARM2 <small>2026</small></span><span>阶段/帧</span><span>动作阶段和价值</span></summary><div><a href="https://arxiv.org/abs/2606.10305">SARM2 原文 ↗</a><br>参考数据　需多任务阶段与进度监督<br>策略依赖　用奖励模型<br>运行要求　评分不需</div></details>
+<details data-route="5"><summary><span>RoboDrop <small>2026</small></span><span>回合</span><span>局部梯度方向</span></summary><div><a href="https://arxiv.org/abs/2609.10021">RoboDrop 原文 ↗</a><br>参考数据　需要干净参考集<br>策略依赖　需预热策略<br>运行要求　评分不需</div></details>
+<details data-route="2"><summary><span>FOCUS <small>2026</small></span><span>回合</span><span>额外观测的信息</span></summary><div><a href="https://arxiv.org/abs/2612.29411">FOCUS 原文 ↗</a><br>参考数据　需辅助观测作对照<br>策略依赖　用动作预测分布<br>运行要求　评分不需</div></details>
+<details data-route="5"><summary><span>GUILD <small>2026</small></span><span>采集任务</span><span>预测数据贡献</span></summary><div><a href="https://robin-lab.cs.utexas.edu/guild2026/">GUILD 原文 ↗</a><br>参考数据　任务候选与目标评测<br>策略依赖　迭代训练评测<br>运行要求　需迭代采集与评测</div></details>
+<div class="row"><button class="prev">上一页</button><span style="font-size:13px" aria-live="polite"></span><button class="next">下一页</button></div>
+<div class="explain" role="status">SCIZOR 跨两组。复制包括筛选后的全部页。</div><textarea hidden readonly rows="3" aria-label="复制筛选文献"></textarea></div>
+<script>
+(()=>{let root=document.getElementById('rd-library'),all=[...root.querySelectorAll('details')],sel=root.querySelector('select'),out=root.querySelector('.explain'),base=out.textContent,ta=root.querySelector('textarea'),prev=root.querySelector('.prev'),next=root.querySelector('.next'),p=0,set=[],size=4;
+function show(){let k=sel.selectedIndex;set=all.filter(x=>!k||x.dataset.route.includes(k));let pages=Math.ceil(set.length/size);let now=set.slice(p*size,(p+1)*size);all.forEach(x=>{x.open=false;x.hidden=!now.includes(x)});prev.disabled=p===0;next.disabled=p+1>=pages;prev.nextElementSibling.textContent=set.length+' 篇 · '+(p+1)+' / '+pages;out.textContent=base;ta.hidden=true}
+prev.onclick=()=>{p--;show()};next.onclick=()=>{p++;show()};sel.onchange=()=>{p=0;show()};all.forEach(el=>el.ontoggle=()=>{if(el.open)all.forEach(x=>{if(x!==el)x.open=false})});
+root.querySelector('.copy').onclick=async()=>{const s=set.map(el=>{let a=el.querySelector('a'),v=el.querySelectorAll('summary span');return '- ['+v[0].textContent+']('+a.href+') · '+v[1].textContent+' · '+v[2].textContent}).join('\n');try{await navigator.clipboard.writeText(s);out.textContent='已复制 '+set.length+' 篇文献。'}catch(e){out.textContent='浏览器限制自动复制，可复制下方选中的文本。';ta.hidden=false;ta.value=s;ta.select()}};show()})();
+</script>

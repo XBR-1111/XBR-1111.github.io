@@ -1,0 +1,101 @@
+<style>
+.rd{--sea:#097668;--blue:#345fae;--hot:#b44220;--wash:#eff6f3;--fog:#f5f7fa;--warn:#f6d2c1;--dim:#536273;color:var(--primary);font-size:15px;line-height:1.52;border:1px solid var(--border);background:var(--entry);border-radius:13px;padding:14px;margin:22px 0;box-sizing:border-box;font-variant-numeric:tabular-nums}
+body.dark .rd,[data-theme=dark] .rd{--sea:#5ed6ba;--blue:#91b8ff;--hot:#ff9d75;--wash:#1d3533;--fog:#252831;--warn:#6d382d;--dim:#bfc9d5}
+.rd *{box-sizing:border-box}
+.rd .top,.rd .row,.rd .slider{display:flex;align-items:center;gap:7px;justify-content:space-between}
+.rd .row,.rd .slider{margin-top:10px}
+.rd .top{font-weight:700;line-height:1.4}
+.rd .top small,.rd .minor{font-weight:400;color:var(--dim);font-size:13px}
+.rd button,.rd select{color:var(--primary);font-size:14px;font-weight:600;line-height:1.35;background:var(--entry);border-radius:7px;border:1px solid var(--border);padding:8px 3px;cursor:pointer;min-height:39px;flex:1;font-family:inherit}
+.rd button[aria-pressed=true],.rd .go{background:var(--wash);border-color:var(--sea);color:var(--sea)}
+.rd button:hover,.rd button:focus-visible{border-color:var(--sea)}
+.rd button:disabled{opacity:.5;cursor:default}
+.rd .slider{font-size:14px}
+.rd input[type=range]{flex:1;min-width:44px;accent-color:var(--sea);height:26px;margin:0 3px}
+.rd .status{margin-top:10px;background:var(--fog);padding:8px 11px;border-radius:7px;font-size:14px}
+.rd .ok{color:var(--sea)}.rd .bad{color:var(--hot)}
+.rd svg{display:block;width:100%;font-family:inherit;margin:0 auto;color:inherit}
+.rdnav{font-size:.9em;line-height:1.6;margin:30px 0}
+.rdnav #TableOfContents>ul{list-style:none;padding:0}
+.rdnav #TableOfContents>ul>li{margin:14px 0}
+.rdnav #TableOfContents>ul>li>a{font-weight:bold}
+.rdnav #TableOfContents ul ul{padding-left:1.5em}
+.rdnav summary{cursor:pointer}
+@media(max-width:550px){
+.rd{padding:10px;font-size:14px}.rd .top small{font-size:12px}.rd .labels,.rd .row{gap:5px}
+.rd .labels button{font-size:13px;padding:5px 1px}.rd .labels b{font-size:12px}
+.rd .status{padding:7px 8px}
+}
+@media(max-width:380px){.rd .top small{display:none}.rd button,.rd select,.rd .slider{font-size:13px}.rd .labels button{font-size:12px}.rd .labels b{font-size:11px}}
+
+.post-single:has(#rd-hero) .post-description{display:none}
+.post-single:has(#rd-hero) .post-header{margin:10px 0 16px}
+.post-single:has(#rd-hero) .post-title{font-size:clamp(26px,5.8vw,36px);line-height:1.28}
+.post-single:has(#rd-hero) .post-title .entry-hint svg{width:21px;height:21px}
+#rd-hero{margin-top:12px}
+@media(max-width:790px){
+ .post-content:has(#rd-hero) table{font-size:14px;line-height:1.55;white-space:normal;width:100%;table-layout:fixed;display:table}
+ .post-content:has(#rd-hero) #axes+p+table th:first-child{width:70px}
+ .post-content:has(#rd-hero) table :is(th,td){padding:7px 5px;overflow-wrap:anywhere;min-width:0;white-space:normal}
+ .post-single:has(#rd-hero) .breadcrumbs{display:none}
+}
+@media(max-height:675px){
+ .post-single:has(#rd-hero) .breadcrumbs{display:none}
+ .post-single:has(#rd-hero) .post-header{margin:0 0 10px}
+ .post-single:has(#rd-hero) .post-title{font-size:clamp(25px,5.8vw,31px)}
+ .rd{padding:10px}.rd .status{padding:5px 8px;margin-top:6px}
+ .rd .row,.rd .slider{margin-top:5px}
+
+}
+
+
+.rd .status{line-height:1.5}
+.rd .status b{color:var(--sea)}
+.rd .row button:focus-visible{outline:2px solid var(--blue)}
+.rd .row button{min-width:0}
+@media(max-width:395px){.rd .dual strong,.rd .dual .verdict{font-size:12px}.rd .row button{font-size:13px;padding:6px 0}}
+
+.post-content:has(#rd-hero) :is(h2,h3){scroll-margin-top:15px}
+.post-content:has(#rd-hero) :is(h2,h3) {line-height:1.4}
+.post-content:has(#rd-hero) table{width:100%;white-space:normal;display:table;table-layout:fixed}
+.post-content:has(#rd-hero) :is(td,th){overflow-wrap:anywhere;white-space:normal;vertical-align:top;font-size:.93em;line-height:1.55}
+.post-content:has(#rd-hero) :is(td,th):first-child{width:24%}
+body:has(.rd.insight) .top-link{visibility:hidden!important}
+.rd .track{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;margin:7px 0;text-align:center}
+.rd .track span{background:var(--fog);color:var(--dim);padding:3px 0;font-weight:600;font-size:13px;border-radius:4px}
+.rd .track .take{background:var(--sea);color:var(--entry)}
+.rd .track .skip{color:var(--hot);background:var(--warn);text-decoration:line-through}
+.rd .track .key{background:var(--blue);color:var(--entry)}
+.rd .captions{display:grid;grid-template-columns:4fr 2fr 3fr 3fr;text-align:center;font-weight:600;font-size:14px}
+#rd-hero svg{max-width:484px;margin:9px auto 2px}
+.rd .explain{font-size:14px;line-height:1.6;margin-top:9px;color:var(--dim)}
+@media(max-width:470px){.rd .captions{font-size:13px}.rd .track{gap:2px}.post-content:has(#rd-hero) .math-display{font-size:15px}.rdnav{font-size:15px}}
+@media(max-height:620px){#rd-hero svg{max-width:360px;margin-top:3px}.rd .track{margin:4px 0}}
+@media(max-height:600px){.post-single:has(#rd-hero) .post-title{font-size:24px}.post-single:has(#rd-hero) .post-content>p:first-child{margin-bottom:8px;line-height:1.55}.post-single:has(#rd-hero) .post-header{margin-bottom:5px}#rd-hero{margin-top:8px}}
+@media(max-width:510px){.post-content:has(#rd-hero) table :is(th,td){font-size:13px;line-height:1.55}.post-content:has(#rd-hero) table :is(th,td):first-child{width:26%}}
+@media(max-width:380px){.post-content:has(#rd-hero) #diversity~table:has(th:nth-child(4)) th{padding:7px 2px}.post-content:has(#rd-hero) #diversity~table:has(th:nth-child(4)) :is(th,td):first-child{width:31%}}
+</style>
+<div class="rd" id="rd-hero">
+<div class="top">一条成功记录，12 步动作<small>教学示例 · 从 0 计数</small></div>
+<svg viewBox="0 0 480 84" role="img" aria-labelledby="rd-grip rd-info">
+<title id="rd-grip">夹爪抓取积木，打滑后由人接管，再由机器人放入盒中</title><desc id="rd-info">第 4、5 步夹爪继续张开，积木下滑。第 6 到 8 步操作者重新夹紧。下方切换训练目标可查看哪些动作被选中。</desc>
+<defs>
+<g id="rd-claw" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="5" stroke-linejoin="round"><path d="M0 2V18M-24 32V18H24V32M-24 31v15h5M24 31v15h-5"/></g>
+<rect id="rd-cube" width="34" height="33" x="-17" y="0" rx="4" fill="#dd823b"/>
+</defs>
+<path stroke="var(--border)" stroke-dasharray="3 4" d="M160 0v82M240 0v82M360 0v82"/>
+<g transform="translate(80 0)"><use href="#rd-cube" y="32"/><use href="#rd-claw"/></g>
+<g transform="translate(200 0)" color="var(--hot)"><use href="#rd-cube" y="49"/><use href="#rd-claw" transform="scale(1.16 1)"/><path stroke="currentColor" fill="none" stroke-width="2" d="M-24 54v17m-5-5 5 5 5-5"/></g>
+<g transform="translate(300 0)" color="var(--blue)"><use href="#rd-cube" y="37"/><use href="#rd-claw"/><path stroke="currentColor" fill="none" stroke-width="2" d="M-48 38h16l-5-5m5 5-5 5m85-5h-16l5-5m-5 5 5 5"/></g>
+<g transform="translate(420 0)"><use href="#rd-cube" y="44"/><use href="#rd-claw" transform="scale(1.25 .82)"/><path d="M-38 53v26h76V53" fill="none" stroke="var(--sea)" stroke-width="5"/></g>
+</svg>
+<div class="captions"><span>抓取</span><span class="bad">打滑</span><span style="color:var(--blue)">人接管</span><span>放入盒中</span></div>
+<div class="track">{{ range seq 0 11 }}<span class="{{ if or (eq . 4) (eq . 5) }}skip{{ else }}take{{ end }}">{{ . }}</span>{{ end }}</div>
+<div class="row"><button aria-pressed="true">模仿动作</button><button aria-pressed="false">预测后果</button><button aria-pressed="false">只学纠偏</button></div>
+<div class="status" aria-live="polite">选 10 步。第 4、5 步错误松爪，不用它们教机器人怎么抓。</div>
+</div>
+<script>
+(()=>{const el=document.getElementById('rd-hero'),btn=el.querySelectorAll('button'),txt=['选 10 步。第 4、5 步错误松爪，不用它们教机器人怎么抓。','选 12 步。已知实际执行的动作，连松爪后积木怎样滑落也能学。','选 3 步。保留打滑的画面作输入，监督人接管后重新夹紧的动作。'];
+btn.forEach((b,i)=>b.onclick=()=>{btn.forEach(a=>a.setAttribute('aria-pressed',a===b));el.querySelectorAll('.track span').forEach((e,t)=>e.className=i===2?(t>=6&&t<=8?'key':''):i===0&&(t===4||t===5)?'skip':'take');el.querySelector('.status').textContent=txt[i]});
+addEventListener('DOMContentLoaded',()=>{if(!window.IntersectionObserver)return;let obs=new IntersectionObserver(l=>l.forEach(x=>x.target.classList.toggle('insight',x.isIntersecting)));document.querySelectorAll('.rd').forEach(x=>obs.observe(x))})})();
+</script>

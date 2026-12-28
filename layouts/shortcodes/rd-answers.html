@@ -1,0 +1,15 @@
+<style>
+.post-content #rd-answers{border:0;border-left:4px solid var(--sea);background:var(--wash);padding:16px 21px;border-radius:0 12px 12px 0;font-size:16px;line-height:1.62;counter-reset:answer;scroll-margin-top:16px}
+#rd-answers .lead{font-size:19px;font-weight:750;letter-spacing:.02em}
+.post-content #rd-answers p{margin:3px 0 0}
+.post-content #rd-answers p:nth-of-type(odd){counter-increment:answer;font-weight:700;color:var(--sea);margin:12px 0 0;display:flex;align-items:baseline;gap:.55em}
+.post-content #rd-answers p:nth-of-type(odd):before{content:counter(answer,decimal-leading-zero);flex:none;white-space:nowrap;font-size:.82em;font-variant-numeric:tabular-nums}
+.post-content #rd-answers a{box-shadow:none;color:inherit;text-decoration:none}
+.post-content #rd-answers a:after{content:" ↘";font-size:.9em}
+.post-content #rd-answers a:hover,.post-content #rd-answers a:focus-visible{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:500px){.post-content #rd-answers{padding:13px 12px;font-size:15px;line-height:1.55}#rd-answers .lead{font-size:17px}#rd-answers a:after{content:none}#rd-answers a{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}}
+</style>
+<aside id="rd-answers" class="rd" aria-labelledby="rd-answer-title">
+<div class="lead" id="rd-answer-title">三个问题，三个结论</div>
+{{ .Page.RenderString (dict "display" "block") .Inner }}
+</aside>

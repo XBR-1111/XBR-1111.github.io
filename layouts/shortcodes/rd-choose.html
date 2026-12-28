@@ -1,0 +1,13 @@
+<div id="rd-choose" class="rd"><div class="top">选择方法<small>选一个当前最想解决的问题</small></div>
+<label style="display:block;margin-top:10px"><select style="width:100%;padding:8px" aria-label="当前最想解决的问题">
+<option>有接管记录，纠偏很少</option><option>成功里有停顿和重试</option><option>大量相似动作，缺少标签</option><option>有少量目标示范，要借外部数据</option><option>能训练策略，想估计模型收益</option><option>多个来源争夺训练预算</option></select></label>
+<div class="status" aria-live="polite"><a href="#expert">IWR 或 Sirius</a><div>核对真实接管边界，再对干预前后分组加权。</div></div></div>
+<script>
+(()=>{const root=document.getElementById('rd-choose'),sel=root.querySelector('select'),routes=[
+['expert','IWR 或 Sirius','核对真实接管边界，再对干预前后分组加权。'],
+['progress','SCIZOR 或 SARM','只有时间顺序时先试时间进度。有阶段标签再比较阶段内进展，单独复核有意等待。'],
+['diversity','DemInf、FAKTUAL 或联合去重','先分清要给整条示范打分、选多样子集，还是去掉局部重复。保护罕见有效动作。'],
+['retrieval','Behavior Retrieval 或 FlowRetrieval','用目标示范检索近邻，检查相机运动、动作坐标系和夹爪开合方向。'],
+['attribution','DataMIL、RoboDrop 或 CUPID','有目标留出集或干净参考示范，可先离线估值。有额外策略运行预算，再试回报归因。'],
+['mixture','分组抽样或 Re-Mix','先记录各域的实际抽样次数。可训练参考策略和代理策略时，再与学习配比比较。']];sel.onchange=()=>{let [id,t,d]=routes[sel.selectedIndex],a=root.querySelector('a');a.href='#'+id;a.textContent=t;root.querySelector('.status div').textContent=d}})();
+</script>

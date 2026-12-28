@@ -1,0 +1,24 @@
+<style>
+.rd .meter{display:flex;overflow:hidden;border-radius:6px;background:var(--fog);height:14px;margin:4px 0 10px}
+.rd .meter i{background:var(--sea)}
+.rd .meter i+i{background:var(--blue)}
+.rd .mline{display:flex;justify-content:space-between;align-items:center;font-size:14px;gap:5px;font-weight:600}
+.rd .mline output{color:var(--blue)}
+.rd .mline em{font-style:normal;color:var(--sea)}
+</style>
+<div id="rd-weight" class="rd">
+<div class="top">纠偏数据的份额<small>常规 90 条 · 纠偏 10 条</small></div>
+<div class="row"><button aria-pressed="true">抽样权重 ×9</button><button aria-pressed="true">损失系数 ×9</button></div>
+<div class="explain">点亮的开关只作用于纠偏组。</div>
+<div aria-live="polite">
+{{ range (slice "入库数量" "抽中概率" "归一化系数") }}
+<div class="mline"><span>{{ . }}</span><span><em>常规</em>　<output>纠偏</output></span></div>
+<div class="meter"><i></i><i></i></div>
+{{ end }}
+<div class="status"></div></div></div>
+<script>
+(()=>{const root=document.querySelector('#rd-weight'),btn=root.querySelectorAll('button'),on=b=>b.getAttribute('aria-pressed')==='true';
+function redraw(){let x=on(btn[0])?9:1,y=on(btn[1])?9:1;[1,x,x*y].forEach((m,i)=>{let b=100*m/(9+m),a=100-b;root.querySelectorAll('em')[i].textContent='常规 '+a+'%';root.querySelectorAll('output')[i].textContent='纠偏 '+b+'%';root.querySelectorAll('i')[i*2].style.width=a+'%';root.querySelectorAll('i')[i*2+1].style.width=b+'%'});
+root.querySelector('.status').textContent='按每 100 抽的期望计算，纠偏组占 '+(x===9?50:10)+' 抽，乘 '+y+' 后占总系数的 '+100*x*y/(9+x*y)+'%。'}
+btn.forEach(b=>b.onclick=()=>{b.setAttribute('aria-pressed',!on(b));redraw()});redraw()})();
+</script>

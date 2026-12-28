@@ -1,0 +1,28 @@
+<style>
+#rd-window .bars{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;margin-top:3px}
+#rd-window .bars i{height:12px;border-radius:2px;background:var(--sea)}
+#rd-window .bars .err{background:var(--hot)}
+#rd-window .bars .save{background:var(--blue)}
+#rd-window .bars .gone{background:var(--fog);border:1px dashed var(--dim)}
+#rd-window .bars.focus{outline:2px solid var(--primary);outline-offset:1px}
+#rd-window .bars+.bars{margin-top:5px}
+#rd-window .slider output{min-width:62px}
+</style>
+<div class="rd" id="rd-window">
+<div class="top">滑动窗口里的纠偏动作<small>每行 4 步 · 步长 1</small></div>
+<div class="row"><button>原始窗口</button><button>整块删除</button><button>逐步掩码</button></div>
+<div class="explain"><b class="ok">常规</b>　<b class="bad">松爪错误</b>　<b style="color:var(--blue)">人工纠偏</b>　虚框不计损失</div>
+<div class="track">{{ range seq 0 11 }}<span>{{ . }}</span>{{ end }}</div>
+<div class="windows" aria-hidden="true"></div>
+<label class="slider">窗口起点<input type="range" min="0" max="8" value="4" step="1"><output></output></label>
+<div class="status" aria-live="polite"></div>
+</div>
+<script>
+(()=>{let root=document.getElementById('rd-window'),box=root.querySelector('.windows'),btn=root.querySelectorAll('button'),range=root.querySelector('input'),mode=1;
+function render(){let start=+range.value,kept=0,rescue=0,bad=0,parts=[];box.replaceChildren();
+btn.forEach((b,i)=>b.setAttribute('aria-pressed',i===mode));
+for(let j=0;j<9;j++){let row=document.createElement('div');row.className='bars'+(j===start?' focus':'');box.append(row);let hit=j>=1&&j<=5;if(!(mode===1&&hit))kept++;
+for(let t=j;t<j+4;t++){let e=document.createElement('i'),err=t===4||t===5,rec=t>=6&&t<=8,hide=(mode===1&&hit)||(mode===2&&err);e.style.gridColumn=t+1;e.className=hide?'gone':err?'err':rec?'save':'';row.append(e);if(!hide){if(rec)rescue++;if(err)bad++;if(j===start)parts.push(t)}}}
+root.querySelector('output').textContent='第 '+start+'–'+(start+3)+' 步';root.querySelector('.status').textContent=(parts.length?'本窗口计入第 '+parts.join('、')+' 步。':'本窗口整块移除。')+'全部窗口共保留 '+kept+' 块，错误动作计入 '+bad+' 次，纠偏动作计入 '+rescue+' / 12 次。'}
+range.oninput=render;btn.forEach((b,i)=>b.onclick=()=>{mode=i;render()});render()})();
+</script>
