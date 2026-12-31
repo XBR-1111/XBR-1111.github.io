@@ -1,0 +1,6 @@
+@media (max-width: 380px) {
+  #gripper-opening ~ table:first-of-type :is(th, td) {
+    min-width: 0;
+    padding-inline: 5px;
+  }
+}
