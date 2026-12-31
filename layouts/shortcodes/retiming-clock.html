@@ -1,0 +1,54 @@
+<figure class="rt-clock" id="rt-clock" aria-labelledby="rt-title">
+  <figcaption id="rt-title">一次抓取，三种取帧方式</figcaption>
+  <div class="rt-options" role="group" aria-label="切换取帧方式">
+    <button type="button" data-mode="raw" aria-pressed="true">原速</button>
+    <button type="button" data-mode="uniform" aria-pressed="false">全程两倍</button>
+    <button type="button" data-mode="local" aria-pressed="false">分段加速</button>
+  </div>
+  <div class="rt-labels" aria-hidden="true"><span>伸手接近</span><span>闭爪</span><span>抬起</span></div>
+  <div class="rt-strip" aria-hidden="true">
+    {{ range seq 0 12 }}<span data-frame="{{ . }}" class="{{ if eq . 7 }}rt-event{{ end }}"><i></i><small>{{ . }}</small></span>{{ end }}
+  </div>
+  <output class="rt-readout" aria-live="polite">13 个目标 · 原始第 7 帧记录夹爪刚闭合。</output>
+  <p>横轴为原始帧号。实点进入训练，空点跳过。教学示意。</p>
+</figure>
+<style>
+.rt-clock{--paper:#f5f1e8;--ink:#272922;--sub:#50564e;--line:#c5c5b7;--accent:#236858;--event:#9c381e;margin:10px 0 22px!important;padding:14px 19px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);text-align:left}
+.rt-clock figcaption{font-size:clamp(18px,2.3vw,24px);font-weight:700;margin:0 0 8px!important;text-align:left}
+.rt-options{display:flex;gap:5px;flex-wrap:wrap}
+.rt-options button{padding:3px 10px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
+.rt-options button[aria-pressed=true]{color:white;background:var(--accent);border-color:var(--accent)}
+.rt-options button:focus-visible{outline:2px solid var(--event);outline-offset:2px}
+.rt-labels{display:grid;grid-template-columns:6fr 3fr 4fr;color:var(--sub);font-size:12px;margin-top:8px}
+.rt-labels span:nth-child(2){color:var(--event);text-align:center}.rt-labels span:last-child{text-align:right}
+.rt-strip{display:grid;grid-template-columns:repeat(13,1fr);position:relative;isolation:isolate}
+.rt-strip:before{content:"";position:absolute;left:3.85%;right:3.85%;top:8px;height:1px;background:var(--line);z-index:-1}
+.rt-strip span{display:flex;align-items:center;flex-direction:column;color:var(--sub);font-variant-numeric:tabular-nums}
+.rt-strip i{box-sizing:border-box;width:11px;height:11px;margin:3px;border:2px solid var(--accent);border-radius:50%;background:var(--accent)}
+.rt-strip small{font-size:11px;line-height:1.4}.rt-strip .rt-event i{border-color:var(--event);background:var(--event);border-radius:2px}
+.rt-strip [data-skip=true] i{background:var(--paper);border-width:1px}
+.rt-readout{display:block;margin-top:6px;font-size:14px;font-weight:650;line-height:1.45}
+.rt-clock p{font-size:12px;color:var(--sub);margin:3px 0 0!important;line-height:1.4}
+[data-theme=dark] .rt-clock,.dark .rt-clock{--paper:#222c29;--ink:#f2f0e7;--sub:#c2c9bd;--line:#71786e;--accent:#33836e;--event:#f09a73}
+.rt-toc{margin:20px 0 32px;padding:10px 16px;border:1px solid var(--border);border-radius:6px;font-size:15px}.rt-toc summary{cursor:pointer;font-weight:650}.rt-toc nav>ul{margin-top:8px}
+@media(max-width:480px){.rt-clock{padding:10px 11px;margin:5px 0 12px!important}.rt-clock figcaption{font-size:18px}.rt-readout{font-size:13px}}
+@media(max-width:360px){.post-single:has(.rt-clock) .post-title{font-size:30px}.post-single:has(.rt-clock) .post-header{margin-bottom:15px}}
+</style>
+<script>
+(() => {
+  const figure = document.getElementById('rt-clock');
+  const modes = {
+    raw: {frames: [0,1,2,3,4,5,6,7,8,9,10,11,12], note: '13 个目标 · 原始第 7 帧记录夹爪刚闭合。'},
+    uniform: {frames: [0,2,4,6,8,10,12], note: '7 个目标 · 第 6 帧直接跳到第 8 帧，少看了闭爪瞬间。'},
+    local: {frames: [0,3,6,7,8,10,12], note: '7 个目标 · 伸手时跨 3 帧，闭爪附近逐帧保留。'}
+  };
+  figure.addEventListener('click', event => {
+    const selected = event.target.closest('button[data-mode]');
+    if (!selected) return;
+    const mode = modes[selected.dataset.mode];
+    for (const button of figure.querySelectorAll('button')) button.setAttribute('aria-pressed', String(button === selected));
+    for (const dot of figure.querySelectorAll('[data-frame]')) dot.dataset.skip = String(!mode.frames.includes(Number(dot.dataset.frame)));
+    figure.querySelector('output').textContent = mode.note;
+  });
+})();
+</script>
