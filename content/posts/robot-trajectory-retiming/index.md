@@ -121,3 +121,17 @@ y(2\tau)=\tfrac12 g(2\tau)^2=\tfrac12(4g)\tau^2 .
 **对一个既要出动作、又要预测物理后果的 WAM，我会先保留原速训练数据，只给自由搬运增加分段变速样本。** 对插接、物体滑动、液体流出、松手后掉落，以及依赖等待时间的动作，保留原始间隔。当目标是预测“真实 0.2 秒后会发生什么”时，记录相邻视频帧实际隔了多久；即使把这个时间间隔提供给模型，也仍然需要用真实或仿真执行来验证改变动作后的后果。
 
 检验这个取舍，可以让三组模型使用相同的原始示范、训练预算和控制频率。第一组维持原速；第二组同步改变视频和动作的局部节奏；第三组沿用第二组的取帧索引和变速样本，额外提供原始物理时间间隔。第二、三组都保留同样比例的原速样本。所有组都按同样比例见到接触段，单独记录每种变换与混入比例。执行端测成功率、成功用时和接触失败；预测端给相同初态与动作，测原始时间轴上 0.2、0.5 秒的物体位置误差和首次接触时刻误差。第二、三组的差异检验时间条件是否有用；若要检验混入多少原速样本合适，再单独改变该比例。**只有同时测量机器人做得怎样、物体在真实时刻走到了哪里，才能判断这项处理适不适合自己的世界动作模型。**
+
+## 参考文献
+
+1. Modi Shi 等（2025）。[Is Diversity All You Need for Scalable Robotic Manipulation?](https://arxiv.org/abs/2507.06219)（GO‑1‑Pro）。运动量校正见第 V-A 节，预训练与微调分别开关校正的实验见表 II。
+2. Jiaming Huang 等（2026）。[AnchorWAM: Imagining Key Events for Faster and Reliable Robotic Manipulation](https://arxiv.org/abs/2612.42918)。三种训练节奏的对照见表 3，单独检验局部速度项的消融见附录表 S8。[官方代码仓库](https://github.com/ZJU-OmniAI/AnchorWAM#training)
+3. LatentVerse Team 等（2026）。[Versal: Generalizable, Language-Steerable Control Across Every Robot](https://arxiv.org/abs/2612.44211v1)。跨数据源步幅对齐见第 2.2.1 节 Stage IV 和附录表 5。
+4. I. Apanasevich 等（2026）。[Green-VLA: Staged Vision-Language-Action Model for Generalist Robots](https://arxiv.org/abs/2602.00919v1)。不同数据源如何依据光流调整采样，见第 4.3 节和图 6。
+5. Huayi Zhou 等（2026）。[Dexterity-BEV: Aligning 3D World and Actions for Generalizable Robot Policies Learning](https://arxiv.org/abs/2606.02274)。按平移和旋转重算每段时长的规则见附录 B.2 式 6。
+6. Licheng Yang 等（2026）。[Improving Robotic Imitation Learning via Trajectory Standardization](https://arxiv.org/abs/2606.22907v1)（ISR）。取帧规则见算法 1，真机叠放对照见表 I 和图 7。
+7. Tutor Intelligence。[Data Factory 1 Technical Report](https://research.tutorintelligence.com/df1)。任务内速度校正和处理前后的速度分布见第 4.2 节、图 6–7。
+8. Angyuan Ma 等（2026）。[GigaWorld-Policy-0.6: Learning Dexterous Manipulation from Human Videos](https://arxiv.org/abs/2611.40739)。按倍率同步采样视频和动作见第 3.4 节，执行结果见表 5。[官方代码仓库](https://github.com/open-gigaai/giga-world-policy)
+9. Jun Guo 等（2026）。[SplineWAM: Adaptive Action Horizons for World Action Models via B-Spline Representations](https://arxiv.org/abs/2609.39873)。附录给出动作曲线的表示方法。[样条拟合代码](https://github.com/splinewam/splinewam/blob/main/src/fastwam/utils/bsp_helpers.py) · [训练与数据说明](https://github.com/splinewam/splinewam)
+10. OpenWAM‑Official。[OpenWAM 官方实现](https://github.com/OpenWAM-Official/OpenWAM/tree/7821000cf5fda6a3522ebd3e517cd885a24b8824)。本文的 33 行窗口、9 帧视频和 32 步动作示例取自同一版本的 [RoboTwin 配置](https://github.com/OpenWAM-Official/OpenWAM/blob/7821000cf5fda6a3522ebd3e517cd885a24b8824/configs/dataloader/robotwin.yaml)和[数据读取器](https://github.com/OpenWAM-Official/OpenWAM/blob/7821000cf5fda6a3522ebd3e517cd885a24b8824/openwam/dataloader/robotwin.py#L758-L820)。
+11. Chensheng Peng 等（2026）。[CtrlWAM: Controllable World Action Models with Aligned Intent and Foresight](https://arxiv.org/abs/2610.00859)。文中关于改动动作后重新生成对应画面的讨论，引自这项工作的模拟器数据构造方法。
